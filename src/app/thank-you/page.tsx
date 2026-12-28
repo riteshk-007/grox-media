@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CheckCircle2, Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { MobileCtaBar, PortfolioGrid, btnBlue, btnOrange } from "@/components/landing/parts";
@@ -66,12 +65,6 @@ export default function ThankYouPage() {
         <div className="mx-auto max-w-6xl px-5 text-center">
           <h2 className="text-2xl text-[#111827] sm:text-3xl">Websites We Have Built</h2>
           <PortfolioGrid limit={3} />
-          <Link
-            href="/"
-            className="mt-10 inline-block py-2 font-semibold text-[#002D91] underline underline-offset-4"
-          >
-            Back to Home
-          </Link>
         </div>
       </section>
 

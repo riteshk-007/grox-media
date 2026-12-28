@@ -72,7 +72,7 @@ export default function CookieConsent() {
     >
       <p>
         We use cookies to measure visits and ads.{" "}
-        <Link href="/privacy#cookies" className="text-[#1e40af] underline">
+        <Link href="/privacy#cookies" target="_blank" className="text-[#1e40af] underline">
           Learn more
         </Link>
       </p>
@@ -124,6 +124,7 @@ export default function CookieConsent() {
             any time from &ldquo;Cookie settings&rdquo; in the footer. Read the{" "}
             <Link
               href="/privacy#cookies"
+              target={landing ? "_blank" : undefined}
               className="font-medium text-[#1e40af] underline underline-offset-2"
             >
               Privacy Policy

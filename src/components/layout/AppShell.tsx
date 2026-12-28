@@ -1,9 +1,12 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import FloatingButtons from "@/components/layout/FloatingButtons";
 import CookieConsent from "@/components/layout/CookieConsent";
+import { LandingFooter, LandingHeader } from "@/components/landing/LandingChrome";
+import { LANDING_PATHS } from "@/data/landingPaths";
 import { Toaster } from "@/components/ui/sonner";
 
 export default function AppShell({
@@ -11,14 +14,16 @@ export default function AppShell({
 }: {
   children: React.ReactNode;
 }) {
+  const landing = LANDING_PATHS.includes(usePathname());
+
   return (
     <>
       <CookieConsent />
-      <Navbar />
+      {landing ? <LandingHeader /> : <Navbar />}
       {children}
       <FloatingButtons />
       <Toaster />
-      <Footer />
+      {landing ? <LandingFooter /> : <Footer />}
     </>
   );
 }

@@ -68,7 +68,7 @@ export default function LandingPage({ city }: { city: LeadCity }) {
           </div>
           <div
             id="contact-form"
-            className="scroll-mt-28 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-8"
+            className="scroll-mt-6 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:p-8"
           >
             <h2 className="mb-5 text-2xl text-[#111827]">Get a Free Quote</h2>
             <LeadForm city={city} />
