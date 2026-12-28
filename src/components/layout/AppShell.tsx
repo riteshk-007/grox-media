@@ -13,13 +13,12 @@ export default function AppShell({
 }) {
   return (
     <>
+      <CookieConsent />
       <Navbar />
       {children}
       <FloatingButtons />
       <Toaster />
       <Footer />
-      <CookieConsent />
-
     </>
   );
 }

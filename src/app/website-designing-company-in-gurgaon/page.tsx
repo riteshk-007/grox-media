@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import WebsiteDesigningGurgaon from "./WebsiteDesigningGurgaon";
+import LandingPage from "@/components/landing/LandingPage";
+import { getFaqs } from "@/data/landing";
 
 export const metadata: Metadata = {
   title: "Website Designing Company in Gurgaon",
   description:
-    "Grox Media designs websites that convert for Gurgaon businesses. Premium UI/UX, brand-aligned visuals, and mobile-first layouts. Cyber City to Sector 44. Call +91 92668 06477.",
+    "Grox Media designs, develops and launches complete business websites in Gurgaon: business, e-commerce, redesign and landing pages. Call +91 92668 06477.",
   keywords: [
     "website designing company in gurgaon",
     "web design agency gurgaon",
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Website Designing Company in Gurgaon | Grox Media",
     description:
-      "Premium UI/UX and web design for Gurgaon businesses. Brand-aligned, conversion-focused, mobile-first. Serving Cyber City, Sector 44, and Golf Course Road.",
+      "Grox Media designs, develops and launches complete business websites in Gurgaon: business, e-commerce, redesign and landing pages.",
     url: "https://groxmedia.in/website-designing-company-in-gurgaon",
     siteName: "Grox Media",
     locale: "en_IN",
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Website designing company in Gurgaon - Grox Media UI/UX team",
+        alt: "Website designing company in Gurgaon - Grox Media",
       },
     ],
   },
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Website Designing Company in Gurgaon | Grox Media",
     description:
-      "Premium web design for Gurgaon's corporate and startup market. UI/UX, branding, and conversion-focused layouts. Get a free design consultation.",
+      "Grox Media designs, develops and launches complete business websites in Gurgaon: business, e-commerce, redesign and landing pages.",
     images: ["/og-image.jpg"],
   },
 };
@@ -51,7 +52,7 @@ export default function WebsiteDesigningGurgaonPage() {
       "@type": "ProfessionalService",
       name: "Grox Media LLP",
       description:
-        "Website designing company in Gurgaon offering UI/UX design, brand identity, responsive web design, and landing page design for businesses in Cyber City, Sector 44, Golf Course Road, and across the city.",
+        "Grox Media designs, develops and launches complete business websites in Gurgaon: business, e-commerce, redesign and landing pages.",
       url: "https://groxmedia.in",
       telephone: "+919266806477",
       email: "info@groxmedia.in",
@@ -73,9 +74,9 @@ export default function WebsiteDesigningGurgaonPage() {
       ],
       serviceType: [
         "Website Designing",
-        "UI/UX Design",
-        "Responsive Web Design",
-        "Brand Identity Design",
+        "Website Development",
+        "E-commerce Website Development",
+        "Website Redesign",
         "Landing Page Design",
       ],
       sameAs: [
@@ -94,54 +95,17 @@ export default function WebsiteDesigningGurgaonPage() {
       },
       areaServed: { "@type": "City", name: "Gurgaon" },
       description:
-        "Professional website designing services for Gurgaon businesses — UI/UX design, responsive layouts, brand identity, landing pages, and dashboard interfaces.",
+        "Grox Media designs, develops and launches complete business websites in Gurgaon: business, e-commerce, redesign and landing pages.",
       serviceType: "Website Designing",
     },
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "How much does website design cost for a Gurgaon business?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "We keep our pricing affordable and give you the best value for Gurgaon businesses. The final cost depends on the pages, features, and integrations you need, so after a free consultation we share a clear, fixed quote that fits your budget — with no hidden charges and no surprises later.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "How long does the website design process take?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "A complete website design — wireframes, mockups, revisions, and final assets — typically takes 7–14 working days. Rush timelines for campaign pages are available. We share work-in-progress at every stage so you're not waiting for a single big reveal.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Can you redesign an existing website while keeping the same domain?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. We design the new version on a staging environment and migrate live when approved — no downtime, same domain. For Gurgaon businesses with existing SEO rankings, we preserve URL structures and redirect paths to protect search visibility during the transition.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Will my redesigned website work on mobile phones?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Mobile-first design is our default, not an option. We design for small screens first, then scale up — not the other way around. The result is a layout that works naturally on phones rather than a desktop design squeezed into a mobile viewport.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Do you also handle the development after designing?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. Our design and development teams work under the same roof. If you need just the design files, we deliver Figma exports and a style guide. If you want us to build from those designs, our development team picks up from handover. Many Gurgaon clients prefer the integrated approach for consistency.",
-          },
-        },
-      ],
+      mainEntity: getFaqs("Gurgaon").map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
     },
     {
       "@context": "https://schema.org",
@@ -175,7 +139,7 @@ export default function WebsiteDesigningGurgaonPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <WebsiteDesigningGurgaon />
+      <LandingPage city="Gurgaon" />
     </>
   );
 }

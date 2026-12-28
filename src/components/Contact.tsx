@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -37,7 +38,7 @@ const Contact = ({ showIntro = true }: ContactProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [consent, setConsent] = useState(false);
   const [consentError, setConsentError] = useState("");
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const router = useRouter();
   const [errors, setErrors] = useState<
     Partial<Record<keyof FormData, string>>
   >({});
@@ -88,17 +89,9 @@ const Contact = ({ showIntro = true }: ContactProps) => {
         return;
       }
 
-      toast.success(json?.message || "Message sent successfully!");
       trackLeadSubmission("home_contact_form");
-
-      setIsSubmitted(true);
-      setConsent(false);
-      setIsSubmitting(false);
-
-      setTimeout(() => {
-        setFormData({ name: "", email: "", phone: "", message: "" });
-        setIsSubmitted(false);
-      }, 3000);
+      // isSubmitting stays true so the form cannot be sent twice while the page changes.
+      router.push("/thank-you");
     } catch (err) {
       console.error(err);
       toast.error("Network error. Please try again later.");
@@ -248,159 +241,132 @@ const Contact = ({ showIntro = true }: ContactProps) => {
             <p className="mt-1 text-sm text-[#6b7280]">
               Fill out the form and we&apos;ll get back to you within 24 hours
             </p>
-            {isSubmitted ? (
-              <div className="py-10 text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-                  <svg
-                    className="h-8 w-8 text-green-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                </div>
-                <h4 className="text-xl font-semibold text-gray-800">
-                  Thank you!
-                </h4>
-                <p id="lead-form-success-msg" className="lead-success-msg text-gray-600">We&apos;ve received your message.</p>
-                <p className="mt-2 text-sm text-gray-500">
-                  Our team will contact you within 24 hours.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="name"
-                      className="text-sm font-medium text-[#374151]"
-                    >
-                      Name
-                    </label>
-                    <Input
-                      id="name"
-                      placeholder="John Doe"
-                      value={formData.name}
-                      onChange={(e) => handleInputChange("name", e.target.value)}
-                      className={inputClass}
-                    />
-                    {errors.name && (
-                      <p className="text-sm text-red-500">{errors.name}</p>
-                    )}
-                  </div>
-                  <div className="space-y-2">
-                    <label
-                      htmlFor="email"
-                      className="text-sm font-medium text-[#374151]"
-                    >
-                      Email
-                    </label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="john@example.com"
-                      value={formData.email}
-                      onChange={(e) =>
-                        handleInputChange("email", e.target.value)
-                      }
-                      className={inputClass}
-                    />
-                    {errors.email && (
-                      <p className="text-sm text-red-500">{errors.email}</p>
-                    )}
-                  </div>
-                </div>
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
                   <label
-                    htmlFor="phone"
+                    htmlFor="name"
                     className="text-sm font-medium text-[#374151]"
                   >
-                    Phone
+                    Name
                   </label>
                   <Input
-                    id="phone"
-                    placeholder="+91 98765 43210"
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value)}
+                    id="name"
+                    placeholder="John Doe"
+                    value={formData.name}
+                    onChange={(e) => handleInputChange("name", e.target.value)}
                     className={inputClass}
                   />
-                  {errors.phone && (
-                    <p className="text-sm text-red-500">{errors.phone}</p>
+                  {errors.name && (
+                    <p className="text-sm text-red-500">{errors.name}</p>
                   )}
                 </div>
                 <div className="space-y-2">
                   <label
-                    htmlFor="message"
+                    htmlFor="email"
                     className="text-sm font-medium text-[#374151]"
                   >
-                    Message
+                    Email
                   </label>
-                  <Textarea
-                    id="message"
-                    placeholder="Tell us about your project..."
-                    value={formData.message}
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="john@example.com"
+                    value={formData.email}
                     onChange={(e) =>
-                      handleInputChange("message", e.target.value)
+                      handleInputChange("email", e.target.value)
                     }
-                    className={cn(inputClass, "min-h-[150px] resize-y")}
+                    className={inputClass}
                   />
-                  {errors.message && (
-                    <p className="text-sm text-red-500">{errors.message}</p>
+                  {errors.email && (
+                    <p className="text-sm text-red-500">{errors.email}</p>
                   )}
                 </div>
-                <ConsentCheckbox
-                  id="consent-home"
-                  checked={consent}
-                  onChange={(v) => {
-                    setConsent(v);
-                    if (v) setConsentError("");
-                  }}
-                  error={consentError}
-                />
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className={cn(
-                    "w-full rounded-xl bg-blue-700 py-6 text-lg font-semibold text-white hover:bg-blue-800",
-                    isSubmitting && "opacity-60"
-                  )}
+              </div>
+              <div className="space-y-2">
+                <label
+                  htmlFor="phone"
+                  className="text-sm font-medium text-[#374151]"
                 >
-                  {isSubmitting ? (
-                    <>
-                      <svg
-                        className="-ml-1 mr-2 inline h-5 w-5 animate-spin text-white"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                        />
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                        />
-                      </svg>
-                      Sending...
-                    </>
-                  ) : (
-                    "Send Message"
-                  )}
-                </Button>
-              </form>
-            )}
+                  Phone
+                </label>
+                <Input
+                  id="phone"
+                  placeholder="+91 98765 43210"
+                  value={formData.phone}
+                  onChange={(e) => handleInputChange("phone", e.target.value)}
+                  className={inputClass}
+                />
+                {errors.phone && (
+                  <p className="text-sm text-red-500">{errors.phone}</p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <label
+                  htmlFor="message"
+                  className="text-sm font-medium text-[#374151]"
+                >
+                  Message
+                </label>
+                <Textarea
+                  id="message"
+                  placeholder="Tell us about your project..."
+                  value={formData.message}
+                  onChange={(e) =>
+                    handleInputChange("message", e.target.value)
+                  }
+                  className={cn(inputClass, "min-h-[150px] resize-y")}
+                />
+                {errors.message && (
+                  <p className="text-sm text-red-500">{errors.message}</p>
+                )}
+              </div>
+              <ConsentCheckbox
+                id="consent-home"
+                checked={consent}
+                onChange={(v) => {
+                  setConsent(v);
+                  if (v) setConsentError("");
+                }}
+                error={consentError}
+              />
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className={cn(
+                  "w-full rounded-xl bg-blue-700 py-6 text-lg font-semibold text-white hover:bg-blue-800",
+                  isSubmitting && "opacity-60"
+                )}
+              >
+                {isSubmitting ? (
+                  <>
+                    <svg
+                      className="-ml-1 mr-2 inline h-5 w-5 animate-spin text-white"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      />
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                      />
+                    </svg>
+                    Sending...
+                  </>
+                ) : (
+                  "Send Message"
+                )}
+              </Button>
+            </form>
           </motion.div>
         </div>
       </div>

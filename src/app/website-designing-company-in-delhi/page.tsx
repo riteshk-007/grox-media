@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import WebsiteDesigningDelhi from "./WebsiteDesigningDelhi";
+import LandingPage from "@/components/landing/LandingPage";
+import { getFaqs } from "@/data/landing";
 
 export const metadata: Metadata = {
   title: "Website Designing Company in Delhi",
   description:
-    "Grox Media designs visually sharp, user-friendly websites for Delhi's SMEs, retail brands, and professional services firms. Nehru Place to South Delhi. Call +91 92668 06477.",
+    "Grox Media designs, develops and launches complete business websites in Delhi: business, e-commerce, redesign and landing pages. Call +91 92668 06477.",
   keywords: [
     "website designing company in delhi",
     "web design agency delhi",
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Website Designing Company in Delhi | Grox Media",
     description:
-      "Visually sharp, conversion-focused web design for Delhi's businesses. From Nehru Place IT to South Delhi professional services — design that works for your audience.",
+      "Grox Media designs, develops and launches complete business websites in Delhi: business, e-commerce, redesign and landing pages.",
     url: "https://groxmedia.in/website-designing-company-in-delhi",
     siteName: "Grox Media",
     locale: "en_IN",
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Website designing company in Delhi - Grox Media design services",
+        alt: "Website designing company in Delhi - Grox Media",
       },
     ],
   },
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Website Designing Company in Delhi | Grox Media",
     description:
-      "Conversion-focused web design for Delhi's diverse business community. UI/UX, branding, and responsive design done right. Get a free quote.",
+      "Grox Media designs, develops and launches complete business websites in Delhi: business, e-commerce, redesign and landing pages.",
     images: ["/og-image.jpg"],
   },
 };
@@ -51,7 +52,7 @@ export default function WebsiteDesigningDelhiPage() {
       "@type": "ProfessionalService",
       name: "Grox Media LLP",
       description:
-        "Website designing company serving Delhi businesses — UI/UX design, brand identity, responsive web design, and landing page design for SMEs, retail brands, and professional services across Connaught Place, Nehru Place, South Delhi, and NCR.",
+        "Grox Media designs, develops and launches complete business websites in Delhi: business, e-commerce, redesign and landing pages.",
       url: "https://groxmedia.in",
       telephone: "+919266806477",
       email: "info@groxmedia.in",
@@ -74,9 +75,9 @@ export default function WebsiteDesigningDelhiPage() {
       ],
       serviceType: [
         "Website Designing",
-        "UI/UX Design",
-        "Responsive Web Design",
-        "Brand Identity Design",
+        "Website Development",
+        "E-commerce Website Development",
+        "Website Redesign",
         "Landing Page Design",
       ],
       sameAs: [
@@ -95,54 +96,17 @@ export default function WebsiteDesigningDelhiPage() {
       },
       areaServed: { "@type": "City", name: "Delhi" },
       description:
-        "Professional website designing services for Delhi's SMEs, retail businesses, and professional services firms — UI/UX design, brand identity, and conversion-focused layouts.",
+        "Grox Media designs, develops and launches complete business websites in Delhi: business, e-commerce, redesign and landing pages.",
       serviceType: "Website Designing",
     },
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "How much does professional website design cost in Delhi?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "We keep our pricing affordable and give you the best value for Delhi businesses. The final cost depends on the pages, features, and integrations you need, so after a free consultation we share a clear, fixed quote that fits your budget — with no hidden charges and no surprises later.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "How long does the full website design process take?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Initial wireframes are delivered within 3–4 days of project kickoff. Full high-fidelity design across all pages takes 10–18 working days depending on scope. We share progress at every milestone — you're reviewing real work, not waiting for a final reveal.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Our Delhi business has a strong offline reputation — can you translate that into a website design?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "That's one of the most common briefs we work with for established Delhi businesses. We start with a brand discovery session — understanding your history, values, target customers, and competitive positioning. The design reflects your reputation visually: trustworthy, professional, and specific to your sector.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "Do you provide the design files after the project?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. Every client receives their complete Figma project files, exported assets, and a basic style guide documenting colors, typography, and component usage. These are yours to use independently — whether for printing, presentations, or future design work.",
-          },
-        },
-        {
-          "@type": "Question",
-          name: "We serve customers across India from our Delhi base — will the design work for all regions?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "Yes. We design for national reach from the start — no regional visual clichés that only resonate locally, fast load times that work across India's varied internet infrastructure, and accessibility considerations for users on older devices. Your Delhi base shouldn't limit your website's national appeal.",
-          },
-        },
-      ],
+      mainEntity: getFaqs("Delhi").map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
     },
     {
       "@context": "https://schema.org",
@@ -176,7 +140,7 @@ export default function WebsiteDesigningDelhiPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <WebsiteDesigningDelhi />
+      <LandingPage city="Delhi" />
     </>
   );
 }

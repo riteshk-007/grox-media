@@ -28,9 +28,9 @@ Delhi, Gurgaon, Mumbai, Noida, Pune). A form that does not send
 ### Not covered by this codebase — audit separately
 - **The blog** at `groxmedia.in/blog/` is a separate WordPress install. Check
   its comment form, plugins and any trackers, and cover them in the policy.
-- **The Google Tag Manager container** (`GTM-N9RXMV37`) is configured in
-  Google's console. At last check it loads Google Analytics and Google Ads
-  only. Re-check after any change there.
+- **The Google Tag Manager container** (`GTM-KH8JT54C`) is configured in
+  Google's console. The previous container loaded Google Analytics and Google Ads
+  only; this one still needs that check. Re-check after any change there.
 - `src/components/shared/ContactSection.tsx` is unused and still has an `age`
   field. The API now ignores `age`; delete the file if it will not be used.
 
@@ -71,8 +71,10 @@ finds both the enquiry and the proof.
 
 **Cookies.** `src/components/layout/CookieConsent.tsx` is the only place
 Google Ads, GTM and the OpenAI pixel are loaded, and only after **Accept**.
-Reject and Accept have equal size and prominence. "Cookie settings" in the
-footer re-opens the banner; rejecting after accepting clears first-party
+Reject and Accept have equal size and prominence. The dialog never
+opens by itself, only from "Cookie settings" in the footer or on the privacy
+page; the Delhi/Gurgaon ad landing pages and /thank-you also show a small strip
+to new visitors. Tracking is off by default; rejecting after accepting clears first-party
 tracking cookies and reloads. `trackLeadSubmission()` does nothing without
 consent. The Google Maps embed on /contact also waits for consent or a click.
 

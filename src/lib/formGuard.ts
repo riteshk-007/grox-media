@@ -92,7 +92,8 @@ function text(value: unknown, max: number): string | null {
  */
 export async function guardSubmission(
   request: NextRequest,
-  extraFields: Record<string, number> = {}
+  extraFields: Record<string, number> = {},
+  { emailAndMessageOptional = false } = {}
 ): Promise<GuardResult> {
   const now = Date.now();
 
@@ -122,10 +123,17 @@ export async function guardSubmission(
   const mobileNumber = text(body.mobileNumber, 25);
   const message = text(body.message, 5000);
 
-  if (!name || !email || !mobileNumber || !message) {
+  // `null` means missing or too long; an optional field may be "" but never null.
+  if (
+    !name ||
+    !mobileNumber ||
+    email === null ||
+    message === null ||
+    (!emailAndMessageOptional && (!email || !message))
+  ) {
     return { ok: false, status: 400, error: "All fields are required" };
   }
-  if (!EMAIL_RE.test(email)) {
+  if (email && !EMAIL_RE.test(email)) {
     return { ok: false, status: 400, error: "Please enter a valid email address." };
   }
   const digits = mobileNumber.replace(/[^0-9]/g, "");
@@ -135,7 +143,7 @@ export async function guardSubmission(
 
   // One enquiry mail per address per hour keeps the auto-reply from being used
   // to send repeated mail to someone else's inbox.
-  if (!allow(`email:${email.toLowerCase()}`, 3, 60 * 60_000, now)) {
+  if (email && !allow(`email:${email.toLowerCase()}`, 3, 60 * 60_000, now)) {
     return { ok: false, status: 429, error: "Too many requests. Please try again later." };
   }
 

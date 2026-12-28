@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -9,7 +10,6 @@ import {
   User,
   ArrowRight,
   Loader2,
-  Check,
   Code,
   Smartphone,
   Globe,
@@ -368,7 +368,7 @@ export default function WebsiteDevelopmentGurgaon() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [consent, setConsent] = useState(false);
   const [consentError, setConsentError] = useState("");
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const router = useRouter();
   const [errors, setErrors] = useState<
     Partial<Record<keyof FormData, string>>
   >({});
@@ -411,15 +411,9 @@ export default function WebsiteDevelopmentGurgaon() {
         setIsSubmitting(false);
         return;
       }
-      toast.success(json?.message || "Message sent successfully!");
       trackLeadSubmission("website_development_gurgaon_form");
-      setIsSubmitted(true);
-      setConsent(false);
-      setIsSubmitting(false);
-      setTimeout(() => {
-        setFormData({ name: "", email: "", phone: "", message: "" });
-        setIsSubmitted(false);
-      }, 3000);
+      // isSubmitting stays true so the form cannot be sent twice while the page changes.
+      router.push("/thank-you");
     } catch (err) {
       console.error(err);
       toast.error("Network error. Please try again later.");
@@ -522,122 +516,107 @@ export default function WebsiteDevelopmentGurgaon() {
                 Tell us about your project and we&apos;ll get back to you
                 within 24 hours
               </p>
-              {isSubmitted ? (
-                <div className="py-12 text-center">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-                    <Check className="h-8 w-8 text-green-600" />
-                  </div>
-                  <p className="text-lg font-semibold text-[#111827]">
-                    Thank you!
-                  </p>
-                  <p id="lead-form-success-msg" className="lead-success-msg mt-2 text-[#6b7280]">
-                    We&apos;ve received your message. Our team will contact you
-                    shortly.
-                  </p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit}>
-                  <div className="relative">
-                    <User className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                    <input
-                      type="text"
-                      placeholder="Your Name"
-                      value={formData.name}
-                      onChange={(e) =>
-                        handleInputChange("name", e.target.value)
-                      }
-                      className={inputCls}
-                      aria-label="Your name"
-                    />
-                    {errors.name && (
-                      <p className="-mt-2 mb-2 text-sm text-red-500">
-                        {errors.name}
-                      </p>
-                    )}
-                  </div>
-                  <div className="relative">
-                    <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                    <input
-                      type="email"
-                      placeholder="Your Email"
-                      value={formData.email}
-                      onChange={(e) =>
-                        handleInputChange("email", e.target.value)
-                      }
-                      className={inputCls}
-                      aria-label="Your email"
-                    />
-                    {errors.email && (
-                      <p className="-mt-2 mb-2 text-sm text-red-500">
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-                  <div className="relative">
-                    <Phone className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
-                    <input
-                      type="tel"
-                      placeholder="Your Phone"
-                      value={formData.phone}
-                      onChange={(e) =>
-                        handleInputChange("phone", e.target.value)
-                      }
-                      className={inputCls}
-                      aria-label="Your phone"
-                    />
-                    {errors.phone && (
-                      <p className="-mt-2 mb-2 text-sm text-red-500">
-                        {errors.phone}
-                      </p>
-                    )}
-                  </div>
-                  <textarea
-                    placeholder="Tell us about your project..."
-                    rows={4}
-                    value={formData.message}
+              <form onSubmit={handleSubmit}>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="text"
+                    placeholder="Your Name"
+                    value={formData.name}
                     onChange={(e) =>
-                      handleInputChange("message", e.target.value)
+                      handleInputChange("name", e.target.value)
                     }
-                    className={cn(
-                      inputCls,
-                      "min-h-[120px] resize-none pl-5 pt-4",
-                      "focus:pl-5"
-                    )}
-                    aria-label="Message"
+                    className={inputCls}
+                    aria-label="Your name"
                   />
-                  {errors.message && (
+                  {errors.name && (
                     <p className="-mt-2 mb-2 text-sm text-red-500">
-                      {errors.message}
+                      {errors.name}
                     </p>
                   )}
-                  <ConsentCheckbox
-                    id="consent-development-gurgaon"
-                    checked={consent}
-                    onChange={(v) => {
-                      setConsent(v);
-                      if (v) setConsentError("");
-                    }}
-                    error={consentError}
+                </div>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="email"
+                    placeholder="Your Email"
+                    value={formData.email}
+                    onChange={(e) =>
+                      handleInputChange("email", e.target.value)
+                    }
+                    className={inputCls}
+                    aria-label="Your email"
                   />
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1e40af] py-4 text-lg font-semibold text-white transition-all duration-200 hover:bg-[#1e3a8a] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        Send Message
-                        <ArrowRight className="h-5 w-5" />
-                      </>
-                    )}
-                  </button>
-                </form>
-              )}
+                  {errors.email && (
+                    <p className="-mt-2 mb-2 text-sm text-red-500">
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+                <div className="relative">
+                  <Phone className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                  <input
+                    type="tel"
+                    placeholder="Your Phone"
+                    value={formData.phone}
+                    onChange={(e) =>
+                      handleInputChange("phone", e.target.value)
+                    }
+                    className={inputCls}
+                    aria-label="Your phone"
+                  />
+                  {errors.phone && (
+                    <p className="-mt-2 mb-2 text-sm text-red-500">
+                      {errors.phone}
+                    </p>
+                  )}
+                </div>
+                <textarea
+                  placeholder="Tell us about your project..."
+                  rows={4}
+                  value={formData.message}
+                  onChange={(e) =>
+                    handleInputChange("message", e.target.value)
+                  }
+                  className={cn(
+                    inputCls,
+                    "min-h-[120px] resize-none pl-5 pt-4",
+                    "focus:pl-5"
+                  )}
+                  aria-label="Message"
+                />
+                {errors.message && (
+                  <p className="-mt-2 mb-2 text-sm text-red-500">
+                    {errors.message}
+                  </p>
+                )}
+                <ConsentCheckbox
+                  id="consent-development-gurgaon"
+                  checked={consent}
+                  onChange={(v) => {
+                    setConsent(v);
+                    if (v) setConsentError("");
+                  }}
+                  error={consentError}
+                />
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1e40af] py-4 text-lg font-semibold text-white transition-all duration-200 hover:bg-[#1e3a8a] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      Send Message
+                      <ArrowRight className="h-5 w-5" />
+                    </>
+                  )}
+                </button>
+              </form>
             </motion.div>
           </div>
         </div>

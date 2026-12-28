@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Script from "next/script";
 import {
   OPEN_SETTINGS_EVENT,
@@ -10,16 +11,19 @@ import {
   writeConsent,
   type ConsentStatus,
 } from "@/lib/consent";
+import { LANDING_PATHS } from "@/data/landingPaths";
+import { cn } from "@/lib/utils";
 
 /**
- * Cookie banner + the ONLY place analytics / advertising scripts are loaded.
+ * Cookie settings dialog + the ONLY place analytics / advertising scripts are loaded.
  *
  * Nothing from Google Tag Manager, Google Ads or the OpenAI pixel is requested
- * until the visitor presses Accept. Reject (or ignoring the banner) loads none
- * of them. The footer's "Cookie settings" link re-opens the banner so consent
- * can be withdrawn as easily as it was given.
+ * until the visitor presses Accept. The dialog never opens by itself, only from
+ * "Cookie settings" in the footer or on the privacy page. The ad landing pages
+ * also ask first-time visitors with a small strip above the menu.
  */
 export default function CookieConsent() {
+  const landing = LANDING_PATHS.includes(usePathname());
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState<ConsentStatus | null>(null);
   const [open, setOpen] = useState(false);
@@ -29,7 +33,6 @@ export default function CookieConsent() {
   useEffect(() => {
     const saved = readConsent();
     setStatus(saved);
-    setOpen(saved === null);
     trackingWasLoaded.current = saved === "granted";
     setReady(true);
 
@@ -59,11 +62,39 @@ export default function CookieConsent() {
     }
   }, []);
 
-  if (!ready) return null;
+  // In the page flow, so it can never cover the form, buttons or bottom bar.
+  // Rendered before `ready` too: new visitors then see no layout shift.
+  const strip = landing && status === null && !open && (
+    <div
+      role="region"
+      aria-label="Cookie choices"
+      className="flex items-center justify-center gap-3 border-b border-gray-200 bg-white px-4 py-2 text-xs text-gray-700"
+    >
+      <p>
+        We use cookies to measure visits and ads.{" "}
+        <Link href="/privacy#cookies" className="text-[#1e40af] underline">
+          Learn more
+        </Link>
+      </p>
+      {(["granted", "denied"] as const).map((choice) => (
+        <button
+          key={choice}
+          type="button"
+          onClick={() => choose(choice)}
+          className="min-h-[36px] shrink-0 rounded-lg bg-[#002D91] px-3 font-semibold text-white hover:bg-[#001f66]"
+        >
+          {choice === "granted" ? "Accept" : "Reject"}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (!ready) return strip || null;
 
   return (
     <>
       {status === "granted" && <TrackingScripts />}
+      {strip}
 
       {open && (
         <div
@@ -71,7 +102,10 @@ export default function CookieConsent() {
           aria-modal="false"
           aria-labelledby="cookie-consent-title"
           aria-describedby="cookie-consent-text"
-          className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl sm:bottom-5 sm:p-6"
+          className={cn(
+            "fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl sm:bottom-5 sm:p-6",
+            landing && "max-md:bottom-24"
+          )}
         >
           <h2
             id="cookie-consent-title"
@@ -122,29 +156,13 @@ export default function CookieConsent() {
 function TrackingScripts() {
   return (
     <>
-      {/* Google tag (gtag.js) — Google Ads */}
-      <Script
-        id="gtag-src"
-        async
-        src="https://www.googletagmanager.com/gtag/js?id=AW-18372249208"
-        strategy="afterInteractive"
-      />
-      <Script id="google-analytics" strategy="afterInteractive">
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'AW-18372249208');
-        `}
-      </Script>
-
       {/* Google Tag Manager */}
       <Script id="google-tag-manager" strategy="afterInteractive">
         {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-N9RXMV37');`}
+})(window,document,'script','dataLayer','GTM-KH8JT54C');`}
       </Script>
 
       {/* OpenAI Pixel */}

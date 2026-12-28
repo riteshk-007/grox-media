@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Phone, Mail, Clock, Send, Instagram, Linkedin, MapPin, Check } from "lucide-react";
 import { FaWhatsapp, FaPhoneAlt } from "react-icons/fa";
@@ -128,7 +129,7 @@ const ContactSection = () => {
     message: "",
   });
 
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>(
     {}
@@ -185,16 +186,9 @@ const ContactSection = () => {
         return;
       }
 
-      toast.success(json?.message || "Message sent");
       trackLeadSubmission("contact_section_form");
-
-      setIsSubmitted(true);
-      setIsSubmitting(false);
-
-      setTimeout(() => {
-        setFormData({ name: "", email: "", phone: "", age: "", message: "" });
-        setIsSubmitted(false);
-      }, 2500);
+      // isSubmitting stays true so the form cannot be sent twice while the page changes.
+      router.push("/thank-you");
     } catch (err) {
       console.error(err);
       toast.error("Network error. Please try again later.");
@@ -233,156 +227,128 @@ const ContactSection = () => {
               Send us a message
             </h3>
 
-            {isSubmitted ? (
-              <div className="text-center py-10">
-                <div className="w-16 h-16 mx-auto rounded-full bg-green-100 flex items-center justify-center mb-4">
-                  <svg
-                    className="w-8 h-8 text-green-600"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                </div>
-                <h4 className="text-xl font-semibold text-gray-800 mb-2">
-                  Thank you!
-                </h4>
-                <p id="lead-form-success-msg" className="lead-success-msg text-gray-600">We&apos;ve received your message.</p>
-                <p className="text-sm text-gray-500 mt-2">
-                  Our team will try to call you within 12 hours (between 10 AM -
-                  7 PM).
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <input
-                      type="text"
-                      placeholder="Your Name"
-                      value={formData.name}
-                      onChange={(e) =>
-                        handleInputChange("name", e.target.value)
-                      }
-                      required
-                      className="w-full p-4 rounded border border-gray-200 bg-gray-50 text-gray-900 placeholder-gray-500 focus:border-black focus:bg-white outline-none transition"
-                    />
-                    {errors.name && (
-                      <p className="text-red-500 text-sm mt-1">{errors.name}</p>
-                    )}
-                  </div>
-                  <div>
-                    <input
-                      type="email"
-                      placeholder="Your Email"
-                      value={formData.email}
-                      onChange={(e) =>
-                        handleInputChange("email", e.target.value)
-                      }
-                      required
-                      className="w-full p-4 rounded border border-gray-200 bg-gray-50 text-gray-900 placeholder-gray-500 focus:border-black focus:bg-white outline-none transition"
-                    />
-                    {errors.email && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <input
-                    type="tel"
-                    placeholder="Your Phone"
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value)}
+                    type="text"
+                    placeholder="Your Name"
+                    value={formData.name}
+                    onChange={(e) =>
+                      handleInputChange("name", e.target.value)
+                    }
                     required
                     className="w-full p-4 rounded border border-gray-200 bg-gray-50 text-gray-900 placeholder-gray-500 focus:border-black focus:bg-white outline-none transition"
                   />
-                  {errors.phone && (
-                    <p className="text-red-500 text-sm mt-1">{errors.phone}</p>
+                  {errors.name && (
+                    <p className="text-red-500 text-sm mt-1">{errors.name}</p>
                   )}
                 </div>
+                <div>
+                  <input
+                    type="email"
+                    placeholder="Your Email"
+                    value={formData.email}
+                    onChange={(e) =>
+                      handleInputChange("email", e.target.value)
+                    }
+                    required
+                    className="w-full p-4 rounded border border-gray-200 bg-gray-50 text-gray-900 placeholder-gray-500 focus:border-black focus:bg-white outline-none transition"
+                  />
+                  {errors.email && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+              </div>
 
-                <textarea
-                  rows={5}
-                  placeholder="Tell us about your project"
-                  value={formData.message}
-                  onChange={(e) => handleInputChange("message", e.target.value)}
+              <div>
+                <input
+                  type="tel"
+                  placeholder="Your Phone"
+                  value={formData.phone}
+                  onChange={(e) => handleInputChange("phone", e.target.value)}
                   required
-                  className="w-full p-4 rounded border border-gray-200 bg-gray-50 text-gray-900 placeholder-gray-500 focus:border-black focus:bg-white outline-none resize-none transition"
-                ></textarea>
+                  className="w-full p-4 rounded border border-gray-200 bg-gray-50 text-gray-900 placeholder-gray-500 focus:border-black focus:bg-white outline-none transition"
+                />
+                {errors.phone && (
+                  <p className="text-red-500 text-sm mt-1">{errors.phone}</p>
+                )}
+              </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className={`flex-1 ${isSubmitting
-                      ? "opacity-60 cursor-not-allowed"
-                      : "hover:bg-gray-800"
-                      } bg-black text-white py-3 px-6 font-medium transition-colors  flex items-center justify-center gap-2 mb-3 sm:mb-0`}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <svg
-                          className="animate-spin -ml-1 mr-2 h-5 w-5 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                          ></path>
-                        </svg>
-                        Sending...
-                      </>
-                    ) : (
-                      <>
-                        Send Message
-                        <Send className="w-5 h-5" />
-                      </>
-                    )}
-                  </button>
-                </div>
+              <textarea
+                rows={5}
+                placeholder="Tell us about your project"
+                value={formData.message}
+                onChange={(e) => handleInputChange("message", e.target.value)}
+                required
+                className="w-full p-4 rounded border border-gray-200 bg-gray-50 text-gray-900 placeholder-gray-500 focus:border-black focus:bg-white outline-none resize-none transition"
+              ></textarea>
 
-                <div className="mt-4 text-sm text-gray-500 flex gap-3 justify-center sm:justify-start">
-                  <button
-                    onClick={() => {
-                      setShowWhatsAppDialog(true);
-                    }}
-                    className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-3 py-2 "
-                  >
-                    <FaWhatsapp className="w-4 h-4" />
-                    WhatsApp
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowCallDialog(true);
-                    }}
-                    className="inline-flex items-center gap-2 bg-black hover:bg-gray-900 text-white px-3 py-2 "
-                  >
-                    <FaPhoneAlt className="w-4 h-4" />
-                    Call
-                  </button>
-                </div>
-              </form>
-            )}
+              <div className="flex flex-col sm:flex-row sm:items-center sm:gap-4">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={`flex-1 ${isSubmitting
+                    ? "opacity-60 cursor-not-allowed"
+                    : "hover:bg-gray-800"
+                    } bg-black text-white py-3 px-6 font-medium transition-colors  flex items-center justify-center gap-2 mb-3 sm:mb-0`}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <svg
+                        className="animate-spin -ml-1 mr-2 h-5 w-5 text-white"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                        ></path>
+                      </svg>
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      Send Message
+                      <Send className="w-5 h-5" />
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="mt-4 text-sm text-gray-500 flex gap-3 justify-center sm:justify-start">
+                <button
+                  onClick={() => {
+                    setShowWhatsAppDialog(true);
+                  }}
+                  className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-3 py-2 "
+                >
+                  <FaWhatsapp className="w-4 h-4" />
+                  WhatsApp
+                </button>
+                <button
+                  onClick={() => {
+                    setShowCallDialog(true);
+                  }}
+                  className="inline-flex items-center gap-2 bg-black hover:bg-gray-900 text-white px-3 py-2 "
+                >
+                  <FaPhoneAlt className="w-4 h-4" />
+                  Call
+                </button>
+              </div>
+            </form>
           </div>
 
           {/* Contact Info */}

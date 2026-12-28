@@ -310,8 +310,8 @@ export default function PrivacyContent() {
               Cookies and tracking
             </h2>
             <p className={p}>
-              When you first visit, we show a banner. Until you press{" "}
-              <strong>Accept</strong>, we do not load Google Analytics, Google
+              Tracking is off by default. Unless you press{" "}
+              <strong>Accept</strong> in a cookie notice or in cookie settings, we do not load Google Analytics, Google
               Ads, Google Tag Manager or the OpenAI pixel, and none of their
               cookies are set. Pressing <strong>Reject</strong> loads none of
               them either, and the site works the same.

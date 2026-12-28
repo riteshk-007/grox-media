@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -47,7 +48,7 @@ const EnquiryDialog: React.FC<EnquiryDialogProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [consent, setConsent] = useState(false);
   const [consentError, setConsentError] = useState("");
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const router = useRouter();
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>(
     {}
   );
@@ -107,17 +108,8 @@ const EnquiryDialog: React.FC<EnquiryDialogProps> = ({
         return;
       }
 
-      toast.success(json?.message || "Enquiry sent successfully!");
-
-      setIsSubmitted(true);
-      setConsent(false);
-      setIsSubmitting(false);
-
-      setTimeout(() => {
-        setFormData({ name: "", email: "", phone: "", message: "" });
-        setIsSubmitted(false);
-        onClose();
-      }, 3000);
+      // isSubmitting stays true so the form cannot be sent twice while the page changes.
+      router.push("/thank-you");
     } catch (err) {
       console.error(err);
       toast.error("Network error. Please try again later.");
@@ -201,159 +193,130 @@ const EnquiryDialog: React.FC<EnquiryDialogProps> = ({
             </p>
           </div>
 
-          {isSubmitted ? (
-            <div className="text-center py-10">
-              <div className="w-20 h-20 mx-auto bg-green-100 flex items-center justify-center mb-4 rounded-full">
-                <svg
-                  className="w-10 h-10 text-green-600"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
-              </div>
-              <h4 className="text-2xl font-semibold text-gray-800 mb-2">
-                Thank you!
-              </h4>
-              <p className="text-gray-600 text-lg">
-                We&apos;ve received your enquiry.
-              </p>
-              <p className="text-sm text-gray-500 mt-2">
-                Our team will contact you within 24 hours.
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label
-                    htmlFor="enq-name"
-                    className="text-sm font-medium text-gray-700"
-                  >
-                    Name *
-                  </label>
-                  <Input
-                    id="enq-name"
-                    placeholder="John Doe"
-                    value={formData.name}
-                    onChange={(e) => handleInputChange("name", e.target.value)}
-                    className="bg-gray-50 border-gray-200"
-                  />
-                  {errors.name && (
-                    <p className="text-red-500 text-sm">{errors.name}</p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <label
-                    htmlFor="enq-phone"
-                    className="text-sm font-medium text-gray-700"
-                  >
-                    Phone *
-                  </label>
-                  <Input
-                    id="enq-phone"
-                    placeholder="+91 98765 43210"
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value)}
-                    className="bg-gray-50 border-gray-200"
-                  />
-                  {errors.phone && (
-                    <p className="text-red-500 text-sm">{errors.phone}</p>
-                  )}
-                </div>
-              </div>
-
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <label
-                  htmlFor="enq-email"
+                  htmlFor="enq-name"
                   className="text-sm font-medium text-gray-700"
                 >
-                  Email *
+                  Name *
                 </label>
                 <Input
-                  id="enq-email"
-                  type="email"
-                  placeholder="john@example.com"
-                  value={formData.email}
-                  onChange={(e) => handleInputChange("email", e.target.value)}
+                  id="enq-name"
+                  placeholder="John Doe"
+                  value={formData.name}
+                  onChange={(e) => handleInputChange("name", e.target.value)}
                   className="bg-gray-50 border-gray-200"
                 />
-                {errors.email && (
-                  <p className="text-red-500 text-sm">{errors.email}</p>
+                {errors.name && (
+                  <p className="text-red-500 text-sm">{errors.name}</p>
                 )}
               </div>
-
               <div className="space-y-2">
                 <label
-                  htmlFor="enq-message"
+                  htmlFor="enq-phone"
                   className="text-sm font-medium text-gray-700"
                 >
-                  Tell us about your requirements *
+                  Phone *
                 </label>
-                <Textarea
-                  id="enq-message"
-                  placeholder="I'm interested in a similar project. I need..."
-                  value={formData.message}
-                  onChange={(e) => handleInputChange("message", e.target.value)}
-                  className="bg-gray-50 border-gray-200 min-h-[120px]"
+                <Input
+                  id="enq-phone"
+                  placeholder="+91 98765 43210"
+                  value={formData.phone}
+                  onChange={(e) => handleInputChange("phone", e.target.value)}
+                  className="bg-gray-50 border-gray-200"
                 />
-                {errors.message && (
-                  <p className="text-red-500 text-sm">{errors.message}</p>
+                {errors.phone && (
+                  <p className="text-red-500 text-sm">{errors.phone}</p>
                 )}
               </div>
+            </div>
 
-              <ConsentCheckbox
-                id="consent-enquiry"
-                checked={consent}
-                onChange={(v) => {
-                  setConsent(v);
-                  if (v) setConsentError("");
-                }}
-                error={consentError}
-              />
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className={`w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-6 text-lg font-semibold shadow-lg ${
-                  isSubmitting ? "opacity-60 cursor-not-allowed" : ""
-                }`}
+            <div className="space-y-2">
+              <label
+                htmlFor="enq-email"
+                className="text-sm font-medium text-gray-700"
               >
-                {isSubmitting ? (
-                  <>
-                    <svg
-                      className="animate-spin -ml-1 mr-2 h-5 w-5 text-white inline-block"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                      ></path>
-                    </svg>
-                    Sending...
-                  </>
-                ) : (
-                  "Send Enquiry"
-                )}
-              </Button>
-            </form>
-          )}
+                Email *
+              </label>
+              <Input
+                id="enq-email"
+                type="email"
+                placeholder="john@example.com"
+                value={formData.email}
+                onChange={(e) => handleInputChange("email", e.target.value)}
+                className="bg-gray-50 border-gray-200"
+              />
+              {errors.email && (
+                <p className="text-red-500 text-sm">{errors.email}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="enq-message"
+                className="text-sm font-medium text-gray-700"
+              >
+                Tell us about your requirements *
+              </label>
+              <Textarea
+                id="enq-message"
+                placeholder="I'm interested in a similar project. I need..."
+                value={formData.message}
+                onChange={(e) => handleInputChange("message", e.target.value)}
+                className="bg-gray-50 border-gray-200 min-h-[120px]"
+              />
+              {errors.message && (
+                <p className="text-red-500 text-sm">{errors.message}</p>
+              )}
+            </div>
+
+            <ConsentCheckbox
+              id="consent-enquiry"
+              checked={consent}
+              onChange={(v) => {
+                setConsent(v);
+                if (v) setConsentError("");
+              }}
+              error={consentError}
+            />
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className={`w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white py-6 text-lg font-semibold shadow-lg ${
+                isSubmitting ? "opacity-60 cursor-not-allowed" : ""
+              }`}
+            >
+              {isSubmitting ? (
+                <>
+                  <svg
+                    className="animate-spin -ml-1 mr-2 h-5 w-5 text-white inline-block"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                    ></path>
+                  </svg>
+                  Sending...
+                </>
+              ) : (
+                "Send Enquiry"
+              )}
+            </Button>
+          </form>
         </div>
       </motion.div>
     </div>

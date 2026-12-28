@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -35,7 +36,7 @@ const GetStartedDialog: React.FC<GetStartedDialogProps> = ({ show, onClose, form
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [consent, setConsent] = useState(false);
     const [consentError, setConsentError] = useState("");
-    const [isSubmitted, setIsSubmitted] = useState(false);
+    const router = useRouter();
     const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
 
     const handleInputChange = (field: keyof FormData, value: string) => {
@@ -87,18 +88,9 @@ const GetStartedDialog: React.FC<GetStartedDialogProps> = ({ show, onClose, form
                 return;
             }
 
-            toast.success(json?.message || "Message sent successfully!");
             trackLeadSubmission(formName);
-
-            setIsSubmitted(true);
-            setConsent(false);
-            setIsSubmitting(false);
-
-            setTimeout(() => {
-                setFormData({ name: "", email: "", phone: "", message: "" });
-                setIsSubmitted(false);
-                onClose();
-            }, 3000);
+            // isSubmitting stays true so the form cannot be sent twice while the page changes.
+            router.push("/thank-you");
         } catch (err) {
             console.error(err);
             toast.error("Network error. Please try again later.");
@@ -176,107 +168,92 @@ const GetStartedDialog: React.FC<GetStartedDialogProps> = ({ show, onClose, form
                         </p>
                     </div>
 
-                    {isSubmitted ? (
-                        <div className="text-center py-10">
-                            <div className="w-20 h-20 mx-auto bg-green-100 flex items-center justify-center mb-4">
-                                <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                </svg>
-                            </div>
-                            <h4 className="text-2xl font-semibold text-gray-800 mb-2">Thank you!</h4>
-                            <p id="lead-form-success-msg" className="lead-success-msg text-gray-600 text-lg">We&apos;ve received your message.</p>
-                            <p className="text-sm text-gray-500 mt-2">
-                                Our team will contact you within 24 hours.
-                            </p>
-                        </div>
-                    ) : (
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <label htmlFor="gs-name" className="text-sm font-medium text-gray-700">
-                                        Name *
-                                    </label>
-                                    <Input
-                                        id="gs-name"
-                                        placeholder="John Doe"
-                                        value={formData.name}
-                                        onChange={(e) => handleInputChange("name", e.target.value)}
-                                        className="bg-gray-50 border-gray-200"
-                                    />
-                                    {errors.name && <p className="text-red-500 text-sm">{errors.name}</p>}
-                                </div>
-                                <div className="space-y-2">
-                                    <label htmlFor="gs-phone" className="text-sm font-medium text-gray-700">
-                                        Phone *
-                                    </label>
-                                    <Input
-                                        id="gs-phone"
-                                        placeholder="+91 98765 43210"
-                                        value={formData.phone}
-                                        onChange={(e) => handleInputChange("phone", e.target.value)}
-                                        className="bg-gray-50 border-gray-200"
-                                    />
-                                    {errors.phone && <p className="text-red-500 text-sm">{errors.phone}</p>}
-                                </div>
-                            </div>
-
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label htmlFor="gs-email" className="text-sm font-medium text-gray-700">
-                                    Email *
+                                <label htmlFor="gs-name" className="text-sm font-medium text-gray-700">
+                                    Name *
                                 </label>
                                 <Input
-                                    id="gs-email"
-                                    type="email"
-                                    placeholder="john@example.com"
-                                    value={formData.email}
-                                    onChange={(e) => handleInputChange("email", e.target.value)}
+                                    id="gs-name"
+                                    placeholder="John Doe"
+                                    value={formData.name}
+                                    onChange={(e) => handleInputChange("name", e.target.value)}
                                     className="bg-gray-50 border-gray-200"
                                 />
-                                {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
+                                {errors.name && <p className="text-red-500 text-sm">{errors.name}</p>}
                             </div>
-
                             <div className="space-y-2">
-                                <label htmlFor="gs-message" className="text-sm font-medium text-gray-700">
-                                    Tell us about your project *
+                                <label htmlFor="gs-phone" className="text-sm font-medium text-gray-700">
+                                    Phone *
                                 </label>
-                                <Textarea
-                                    id="gs-message"
-                                    placeholder="I need help with..."
-                                    value={formData.message}
-                                    onChange={(e) => handleInputChange("message", e.target.value)}
-                                    className="bg-gray-50 border-gray-200 min-h-[120px]"
+                                <Input
+                                    id="gs-phone"
+                                    placeholder="+91 98765 43210"
+                                    value={formData.phone}
+                                    onChange={(e) => handleInputChange("phone", e.target.value)}
+                                    className="bg-gray-50 border-gray-200"
                                 />
-                                {errors.message && <p className="text-red-500 text-sm">{errors.message}</p>}
+                                {errors.phone && <p className="text-red-500 text-sm">{errors.phone}</p>}
                             </div>
+                        </div>
 
-                            <ConsentCheckbox
-                              id="consent-getstarted"
-                              checked={consent}
-                              onChange={(v) => {
-                                setConsent(v);
-                                if (v) setConsentError("");
-                              }}
-                              error={consentError}
+                        <div className="space-y-2">
+                            <label htmlFor="gs-email" className="text-sm font-medium text-gray-700">
+                                Email *
+                            </label>
+                            <Input
+                                id="gs-email"
+                                type="email"
+                                placeholder="john@example.com"
+                                value={formData.email}
+                                onChange={(e) => handleInputChange("email", e.target.value)}
+                                className="bg-gray-50 border-gray-200"
                             />
-                            <Button
-                                type="submit"
-                                disabled={isSubmitting}
-                                className={`w-full bg-gradient-to-r from-groxBlue to-blue-600 hover:from-blue-700 hover:to-blue-700 text-white py-6 text-lg font-semibold shadow-lg ${isSubmitting ? "opacity-60 cursor-not-allowed" : ""}`}
-                            >
-                                {isSubmitting ? (
-                                    <>
-                                        <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                                        </svg>
-                                        Sending...
-                                    </>
-                                ) : (
-                                    "Send Message"
-                                )}
-                            </Button>
-                        </form>
-                    )}
+                            {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
+                        </div>
+
+                        <div className="space-y-2">
+                            <label htmlFor="gs-message" className="text-sm font-medium text-gray-700">
+                                Tell us about your project *
+                            </label>
+                            <Textarea
+                                id="gs-message"
+                                placeholder="I need help with..."
+                                value={formData.message}
+                                onChange={(e) => handleInputChange("message", e.target.value)}
+                                className="bg-gray-50 border-gray-200 min-h-[120px]"
+                            />
+                            {errors.message && <p className="text-red-500 text-sm">{errors.message}</p>}
+                        </div>
+
+                        <ConsentCheckbox
+                          id="consent-getstarted"
+                          checked={consent}
+                          onChange={(v) => {
+                            setConsent(v);
+                            if (v) setConsentError("");
+                          }}
+                          error={consentError}
+                        />
+                        <Button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className={`w-full bg-gradient-to-r from-groxBlue to-blue-600 hover:from-blue-700 hover:to-blue-700 text-white py-6 text-lg font-semibold shadow-lg ${isSubmitting ? "opacity-60 cursor-not-allowed" : ""}`}
+                        >
+                            {isSubmitting ? (
+                                <>
+                                    <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                    </svg>
+                                    Sending...
+                                </>
+                            ) : (
+                                "Send Message"
+                            )}
+                        </Button>
+                    </form>
                 </div>
             </motion.div>
         </div>

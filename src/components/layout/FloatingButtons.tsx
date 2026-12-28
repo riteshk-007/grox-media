@@ -1,15 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { Instagram } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
+import { LANDING_PATHS } from "@/data/landingPaths";
+import { cn } from "@/lib/utils";
 
 const WHATSAPP = "https://wa.me/919266806477?text=Hi!%20I%27m%20interested%20in%20Grox%20Media%20IT%20services.%20Can%20you%20help%20me%3F";
 
 export default function FloatingButtons() {
+  // Ad landing pages: no Instagram, and a bottom bar replaces WhatsApp on mobile.
+  const landing = LANDING_PATHS.includes(usePathname());
+
   return (
     <>
+      {!landing && (
       <motion.div
         className="fixed bottom-6 left-4 z-50 md:bottom-8 md:left-8"
         initial={{ scale: 0.9, opacity: 0 }}
@@ -33,9 +40,10 @@ export default function FloatingButtons() {
           </motion.span>
         </Link>
       </motion.div>
+      )}
 
       <motion.div
-        className="fixed bottom-6 right-4 z-50 md:bottom-8 md:right-8"
+        className={cn("fixed bottom-6 right-4 z-50 md:bottom-8 md:right-8", landing && "hidden md:block")}
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.35 }}
