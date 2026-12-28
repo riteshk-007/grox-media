@@ -137,7 +137,7 @@ export default function LeadForm({ city }: { city: LeadCity }) {
           inputMode="tel"
           autoComplete="tel"
           maxLength={20}
-          placeholder="Enter your 10-digit mobile number"
+          placeholder="10-digit mobile number"
           aria-required
           {...field("phone")}
         />
