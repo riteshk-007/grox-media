@@ -9,7 +9,7 @@ import { trackLeadSubmission } from "@/lib/gtm";
 import { WEBSITE_TYPES, indianMobile, type LeadCity } from "@/lib/lead";
 import { cn } from "@/lib/utils";
 
-const EMPTY = { name: "", phone: "", websiteType: "", budget: "", email: "", message: "" };
+const EMPTY = { name: "", phone: "", websiteType: "", email: "", message: "" };
 type Field = keyof typeof EMPTY;
 
 const control =
@@ -36,7 +36,6 @@ export default function LeadForm({ city }: { city: LeadCity }) {
     if (!data.name.trim()) found.name = "Please enter your name.";
     if (!phone) found.phone = "Please enter a valid 10-digit mobile number.";
     if (!data.websiteType) found.websiteType = "Please choose a website type.";
-    if (!data.budget.trim()) found.budget = "Please enter your budget.";
     if (data.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email.trim()))
       found.email = "Please enter a valid email, or leave it empty.";
     setErrors(found);
@@ -60,7 +59,6 @@ export default function LeadForm({ city }: { city: LeadCity }) {
           email: data.email,
           message: data.message,
           websiteType: data.websiteType,
-          budget: data.budget,
           mobileNumber: phone,
           page: city,
           ...consentPayload(formName),
@@ -145,28 +143,15 @@ export default function LeadForm({ city }: { city: LeadCity }) {
         />
         {error("phone")}
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          {label("websiteType", "Website type", true)}
-          <select aria-required {...field("websiteType")}>
-            <option value="">Select website type</option>
-            {WEBSITE_TYPES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-          {error("websiteType")}
-        </div>
-        <div>
-          {label("budget", "Budget", true)}
-          <input
-            type="text"
-            maxLength={50}
-            placeholder="Enter your budget"
-            aria-required
-            {...field("budget")}
-          />
-          {error("budget")}
-        </div>
+      <div>
+        {label("websiteType", "Website type", true)}
+        <select aria-required {...field("websiteType")}>
+          <option value="">Select website type</option>
+          {WEBSITE_TYPES.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+        {error("websiteType")}
       </div>
       <div>
         {label("email", "Email")}

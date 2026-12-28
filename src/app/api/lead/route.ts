@@ -25,7 +25,7 @@ const oneOf = (list: readonly string[], value?: string) => !!value && list.inclu
 export async function POST(request: NextRequest) {
   const guard = await guardSubmission(
     request,
-    { websiteType: 50, budget: 50, page: 20 },
+    { websiteType: 50, page: 20 },
     { emailAndMessageOptional: true }
   );
   if (!guard.ok) {
@@ -42,11 +42,10 @@ export async function POST(request: NextRequest) {
   }
   if (
     !oneOf(WEBSITE_TYPES, extras.websiteType) ||
-    !extras.budget ||
     !oneOf(LEAD_CITIES, extras.page)
   ) {
     return NextResponse.json(
-      { error: "Please choose a website type and enter your budget." },
+      { error: "Please choose a website type." },
       { status: 400 }
     );
   }
@@ -56,7 +55,6 @@ export async function POST(request: NextRequest) {
     ["Name", name],
     ["Phone", `+91 ${phone}`],
     ["Website type", extras.websiteType],
-    ["Budget", extras.budget],
     ["Email", email || "Not given"],
     ["Message", message || "Not given"],
   ]
