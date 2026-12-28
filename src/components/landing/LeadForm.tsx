@@ -13,7 +13,7 @@ const EMPTY = { name: "", phone: "", websiteType: "", budget: "", email: "", mes
 type Field = keyof typeof EMPTY;
 
 const control =
-  "mt-1.5 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-[#111827] placeholder:text-gray-400 focus:border-[#ea580c] focus:outline-none focus:ring-2 focus:ring-orange-500/30";
+  "mt-1.5 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-[#111827] placeholder:text-gray-500 focus:border-[#ea580c] focus:outline-none focus:ring-2 focus:ring-orange-500/30";
 
 export default function LeadForm({ city }: { city: LeadCity }) {
   const router = useRouter();
@@ -93,7 +93,11 @@ export default function LeadForm({ city }: { city: LeadCity }) {
     },
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `lead-${name}-error` : undefined,
-    className: cn(control, errors[name] && "border-red-500"),
+    className: cn(
+      control,
+      name === "websiteType" && !data.websiteType && "text-gray-500",
+      errors[name] && "border-red-500"
+    ),
   });
 
   const label = (name: Field, text: string, required = false) => (
@@ -118,7 +122,14 @@ export default function LeadForm({ city }: { city: LeadCity }) {
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <div>
         {label("name", "Name", true)}
-        <input type="text" autoComplete="name" maxLength={100} aria-required {...field("name")} />
+        <input
+          type="text"
+          autoComplete="name"
+          maxLength={100}
+          placeholder="Enter your full name"
+          aria-required
+          {...field("name")}
+        />
         {error("name")}
       </div>
       <div>
@@ -128,7 +139,7 @@ export default function LeadForm({ city }: { city: LeadCity }) {
           inputMode="tel"
           autoComplete="tel"
           maxLength={20}
-          placeholder="10-digit mobile number"
+          placeholder="Enter your 10-digit mobile number"
           aria-required
           {...field("phone")}
         />
@@ -138,7 +149,7 @@ export default function LeadForm({ city }: { city: LeadCity }) {
         <div>
           {label("websiteType", "Website type", true)}
           <select aria-required {...field("websiteType")}>
-            <option value="">Select</option>
+            <option value="">Select website type</option>
             {WEBSITE_TYPES.map((t) => (
               <option key={t}>{t}</option>
             ))}
@@ -150,7 +161,7 @@ export default function LeadForm({ city }: { city: LeadCity }) {
           <input
             type="text"
             maxLength={50}
-            placeholder="Your budget"
+            placeholder="Enter your budget"
             aria-required
             {...field("budget")}
           />
@@ -159,12 +170,23 @@ export default function LeadForm({ city }: { city: LeadCity }) {
       </div>
       <div>
         {label("email", "Email")}
-        <input type="email" autoComplete="email" maxLength={254} {...field("email")} />
+        <input
+          type="email"
+          autoComplete="email"
+          maxLength={254}
+          placeholder="name@example.com"
+          {...field("email")}
+        />
         {error("email")}
       </div>
       <div>
         {label("message", "Message")}
-        <textarea rows={3} maxLength={5000} {...field("message")} />
+        <textarea
+          rows={3}
+          maxLength={5000}
+          placeholder="Tell us about your business and the website you need"
+          {...field("message")}
+        />
       </div>
       <ConsentCheckbox
         id="lead-consent"
