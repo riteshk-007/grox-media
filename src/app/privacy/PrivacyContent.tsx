@@ -62,7 +62,7 @@ const processors: {
     name: "Google Analytics, Google Ads and Google Tag Manager",
     does: "Measure visits to the site and how our ads perform.",
     data: "IP address, device and browser details, pages viewed, and the fact that a form was submitted (not what you wrote).",
-    when: "Only if you accept cookies.",
+    when: "Google Tag Manager loads on every visit. Cookies are used only if you accept. Otherwise Google may receive limited cookieless signals.",
   },
   {
     name: "OpenAI advertising pixel",
@@ -222,14 +222,17 @@ export default function PrivacyContent() {
                 pages requested and your browser type.
               </li>
               <li>
-                <strong>Analytics and advertising data</strong> — only if you
-                accept cookies (see{" "}
+                <strong>Analytics and advertising data</strong> — if you accept
+                cookies (see{" "}
                 <a href="#cookies" className={link}>
                   Cookies and tracking
                 </a>
                 ): your IP address, device and browser details, pages viewed,
                 the site you came from, and the fact that a form was
-                submitted. This does not include what you wrote in the form.
+                submitted. This does not include what you wrote in the form. If
+                you reject or have not chosen, no analytics or advertising
+                cookies are stored, but Google may receive limited cookieless
+                signals.
               </li>
             </ul>
             <p className={p}>
@@ -252,8 +255,8 @@ export default function PrivacyContent() {
               </li>
               <li>To keep the website secure and working (server records).</li>
               <li>
-                To measure how the site is used and how our ads perform — only
-                if you accept cookies.
+                To measure how the site is used and how our ads perform — with
+                cookies only if you accept them.
               </li>
               <li>To meet our legal obligations.</li>
             </ul>
@@ -310,11 +313,19 @@ export default function PrivacyContent() {
               Cookies and tracking
             </h2>
             <p className={p}>
-              Tracking is off by default. Unless you press{" "}
-              <strong>Accept</strong> in a cookie notice or in cookie settings, we do not load Google Analytics, Google
-              Ads, Google Tag Manager or the OpenAI pixel, and none of their
-              cookies are set. Pressing <strong>Reject</strong> loads none of
-              them either, and the site works the same.
+              We use cookies to measure visits and ad performance. If you
+              reject, no analytics or advertising cookies are stored, but
+              Google may receive limited cookieless signals. The same applies
+              until you make a choice.
+            </p>
+            <p className={p}>
+              Google Tag Manager loads on every page and is told your choice.
+              Google Analytics and Google Ads use cookies only after you press{" "}
+              <strong>Accept</strong>. The cookieless signals can include the
+              page visited, basic browser details and the fact that a form was
+              submitted. The OpenAI pixel loads only after you press{" "}
+              <strong>Accept</strong>. The site works the same if you press{" "}
+              <strong>Reject</strong>.
             </p>
             <p className={p}>
               We remember your choice in your browser&apos;s local storage.
@@ -374,7 +385,7 @@ export default function PrivacyContent() {
               </li>
               <li>
                 <strong>Analytics data:</strong> kept for the period set in our
-                Google account settings, and only if you accepted cookies.{" "}
+                Google account settings.{" "}
                 <Todo>confirm the Google Analytics retention setting</Todo>
               </li>
             </ul>

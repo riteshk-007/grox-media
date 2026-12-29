@@ -3,6 +3,7 @@ import { hasTrackingConsent } from "./consent";
 declare global {
   interface Window {
     dataLayer?: Record<string, unknown>[];
+    gtag?: (...args: unknown[]) => void;
     oaiq?: {
       (...args: unknown[]): void;
       q: unknown[];
@@ -12,15 +13,12 @@ declare global {
 
 /**
  * Google Tag Manager (GTM) / Google Ads conversion tracking helper.
- * Pushes a custom event to window.dataLayer whenever a lead form is successfully submitted.
- * Also fires the OpenAI Pixel "lead_created" conversion event.
- *
- * Does nothing unless the visitor accepted tracking in the cookie banner. The
- * guard matters: events pushed to dataLayer before consent would otherwise be
- * replayed to Google the moment the visitor accepts later.
+ * Call only after a form was sent successfully. The event is pushed whatever the
+ * cookie choice: Google Consent Mode decides what Google may store. Never add
+ * the visitor's name, phone or email. The OpenAI pixel still needs Accept.
  */
 export function trackLeadSubmission(formName: string = "lead_form") {
-  if (typeof window !== "undefined" && hasTrackingConsent()) {
+  if (typeof window !== "undefined") {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({
       event: "lead_form_submitted",
@@ -30,7 +28,7 @@ export function trackLeadSubmission(formName: string = "lead_form") {
     });
 
     // OpenAI Pixel conversion event
-    if (typeof window.oaiq === "function") {
+    if (hasTrackingConsent() && typeof window.oaiq === "function") {
       window.oaiq("measure", "lead_created", { type: "customer_action" });
     }
   }

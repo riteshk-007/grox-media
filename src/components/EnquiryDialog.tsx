@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import ConsentCheckbox from "@/components/shared/ConsentCheckbox";
 import { CONSENT_REQUIRED_MESSAGE, consentPayload } from "@/lib/privacy";
+import { trackLeadSubmission } from "@/lib/gtm";
 
 type Project = {
   title: string;
@@ -108,6 +109,7 @@ const EnquiryDialog: React.FC<EnquiryDialogProps> = ({
         return;
       }
 
+      trackLeadSubmission("portfolio_enquiry_form");
       // isSubmitting stays true so the form cannot be sent twice while the page changes.
       router.push("/thank-you");
     } catch (err) {

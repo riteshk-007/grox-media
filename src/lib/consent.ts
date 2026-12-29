@@ -9,10 +9,23 @@
 export const CONSENT_STORAGE_KEY = "grox_cookie_consent_v1";
 /** Fired on `window` after the choice changes, so other components can react. */
 export const CONSENT_CHANGED_EVENT = "grox:consent-changed";
-/** Fired by the footer link to re-open the banner and let the visitor change their mind. */
+/** Fired by "Cookie settings" to re-open the strip and let the visitor change their mind. */
 export const OPEN_SETTINGS_EVENT = "grox:open-cookie-settings";
 
 export type ConsentStatus = "granted" | "denied";
+
+/** The four Google Consent Mode v2 signals, all set to the same value. */
+export const googleConsent = (status: ConsentStatus) => ({
+  ad_storage: status,
+  ad_user_data: status,
+  ad_personalization: status,
+  analytics_storage: status,
+});
+
+/** Tell Google tags already on this page about the choice. `gtag` is defined in the root layout. */
+export function updateGoogleConsent(status: ConsentStatus): void {
+  window.gtag?.("consent", "update", googleConsent(status));
+}
 
 type StoredConsent = { status: ConsentStatus; savedAt: string };
 
@@ -34,6 +47,7 @@ export function writeConsent(status: ConsentStatus): void {
   } catch {
     /* storage unavailable: the choice then only lasts for this page view */
   }
+  updateGoogleConsent(status);
   window.dispatchEvent(new CustomEvent(CONSENT_CHANGED_EVENT, { detail: status }));
 }
 

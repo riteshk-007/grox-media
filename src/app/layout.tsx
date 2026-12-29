@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import AppShell from "@/components/layout/AppShell";
+import { CONSENT_STORAGE_KEY, googleConsent } from "@/lib/consent";
 
 const sharpLight = localFont({
   src: [{ path: "../fonts/SharpGrotesk-Light20.otf", weight: "300", style: "normal" }],
@@ -86,6 +87,21 @@ export const viewport = {
   themeColor: "#FE6A00",
 };
 
+/**
+ * Google Consent Mode v2 + Tag Manager, for every visitor. One inline script, so
+ * the order is certain: default "denied", then a saved Accept, then GTM.
+ */
+const GTM_SCRIPT = `
+window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',${JSON.stringify(googleConsent("denied"))});
+try{if(JSON.parse(localStorage.getItem('${CONSENT_STORAGE_KEY}')).status==='granted')gtag('consent','update',${JSON.stringify(googleConsent("granted"))});}catch(e){}
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-KH8JT54C');`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -93,8 +109,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-IN">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: GTM_SCRIPT }} />
+      </head>
       <body
-        className={`${sharpLight.variable} ${sharpHeading.variable} font-jakarta antialiased pb-24 md:pb-16 overflow-x-hidden`}
+        className={`${sharpLight.variable} ${sharpHeading.variable} font-jakarta antialiased pb-[calc(6rem+var(--cookie-strip,0px))] md:pb-[calc(4rem+var(--cookie-strip,0px))] overflow-x-hidden`}
       >
         <AppShell>{children}</AppShell>
       </body>

@@ -17,7 +17,7 @@ confirm — they are deliberately left blank rather than guessed.
 | Company mailbox (Gmail) | every enquiry + its consent record | the only long-term store of enquiry data |
 | Brevo SMTP | the same fields, in transit | delivers the admin notification and the visitor's acknowledgement |
 | Web-server logs (nginx) | IP, time, URL, user agent | automatic; **TODO: retention** |
-| Analytics / ads (only after consent) | IP, device, pages, "form submitted" event | Google Analytics + Google Ads via GTM, OpenAI pixel |
+| Analytics / ads (cookies only after consent; limited cookieless signals to Google otherwise) | IP, device, pages, "form submitted" event | Google Analytics + Google Ads via GTM, OpenAI pixel |
 | Browser `localStorage` | the visitor's cookie choice | key `grox_cookie_consent_v1`; no cookie is set for it |
 
 The 14 forms: contact page, home contact section, portfolio enquiry dialog,
@@ -29,8 +29,8 @@ Delhi, Gurgaon, Mumbai, Noida, Pune). A form that does not send
 - **The blog** at `groxmedia.in/blog/` is a separate WordPress install. Check
   its comment form, plugins and any trackers, and cover them in the policy.
 - **The Google Tag Manager container** (`GTM-KH8JT54C`) is configured in
-  Google's console. The previous container loaded Google Analytics and Google Ads
-  only; this one still needs that check. Re-check after any change there.
+  Google's console. At last check (29 December 2026) it loads Google Analytics and
+  Google Ads only. Re-check after any change there.
 - `src/components/shared/ContactSection.tsx` is unused and still has an `age`
   field. The API now ignores `age`; delete the file if it will not be used.
 
@@ -42,7 +42,7 @@ Delhi, Gurgaon, Mumbai, Noida, Pune). A form that does not send
 |---|---|---|---|
 | Brevo | e-mail delivery (SMTP) | name, email, phone, message | France |
 | Google (Gmail / Workspace) | company mailbox | all enquiry data | USA |
-| Google Analytics / Ads / Tag Manager | measurement, ad conversions — **after consent** | IP, device, pages, form-submitted event | USA |
+| Google Analytics / Ads / Tag Manager | measurement, ad conversions — **cookies after consent, cookieless signals before** | IP, device, pages, form-submitted event | USA |
 | OpenAI (advertising pixel) | ad conversions — **after consent** | page/device data, form-submitted event | USA |
 | Google Maps (embed) | office map — **after consent or click** | IP, browser data | USA |
 | Cloudflare (R2) | image hosting | IP, browser data | USA |
@@ -69,14 +69,17 @@ every notification ends with a *Consent record* block (time in IST and UTC,
 form name, policy version shown). Searching the mailbox for the visitor's email
 finds both the enquiry and the proof.
 
-**Cookies.** `src/components/layout/CookieConsent.tsx` is the only place
-Google Ads, GTM and the OpenAI pixel are loaded, and only after **Accept**.
-Reject and Accept have equal size and prominence. The dialog never
-opens by itself, only from "Cookie settings" in the footer or on the privacy
-page; the Delhi/Gurgaon ad landing pages and /thank-you also show a small strip
-to new visitors. Tracking is off by default; rejecting after accepting clears first-party
-tracking cookies and reloads. `trackLeadSubmission()` does nothing without
-consent. The Google Maps embed on /contact also waits for consent or a click.
+**Cookies.** The root layout (`src/app/layout.tsx`) sets Google Consent Mode v2
+to `denied` for all four signals, applies a saved Accept, and then loads GTM for
+every visitor. `src/components/layout/CookieConsent.tsx` shows the strip at the
+bottom of every page until a choice is made; Accept and Reject are identical in
+size and colour. Accept sends a consent `update` with everything `granted`.
+Without Accept no analytics or advertising cookies are stored, but Google may
+receive limited cookieless signals. The OpenAI pixel loads only after Accept.
+"Cookie settings" in the footer re-opens the strip; rejecting after accepting
+clears first-party tracking cookies and reloads. `trackLeadSubmission()` pushes
+`lead_form_submitted` whatever the choice, without name, phone or email. The
+Google Maps embed on /contact still waits for consent or a click.
 
 ---
 

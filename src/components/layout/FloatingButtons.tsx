@@ -18,7 +18,7 @@ export default function FloatingButtons() {
     <>
       {!landing && (
       <motion.div
-        className="fixed bottom-6 left-4 z-50 md:bottom-8 md:left-8"
+        className="fixed bottom-[calc(1.5rem+var(--cookie-strip,0px))] left-4 z-50 md:bottom-[calc(2rem+var(--cookie-strip,0px))] md:left-8"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.3 }}
@@ -43,7 +43,7 @@ export default function FloatingButtons() {
       )}
 
       <motion.div
-        className={cn("fixed bottom-6 right-4 z-50 md:bottom-8 md:right-8", landing && "hidden md:block")}
+        className={cn("fixed bottom-[calc(1.5rem+var(--cookie-strip,0px))] right-4 z-50 md:bottom-[calc(2rem+var(--cookie-strip,0px))] md:right-8", landing && "hidden md:block")}
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.35 }}

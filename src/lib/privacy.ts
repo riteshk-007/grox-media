@@ -7,11 +7,11 @@
  */
 
 /** Bump this (and `lastUpdated`) whenever the Privacy Policy text changes. */
-export const PRIVACY_POLICY_VERSION = "2026-11-10";
+export const PRIVACY_POLICY_VERSION = "2026-12-29";
 
 export const PRIVACY_CONFIG = {
   policyVersion: PRIVACY_POLICY_VERSION,
-  lastUpdated: "10 November 2026",
+  lastUpdated: "29 December 2026",
 
   /** Name used across the site and in structured data. TODO: confirm exact registered name. */
   entityName: "Grox Media LLP",

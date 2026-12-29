@@ -87,6 +87,8 @@
 
   html {
     scroll-behavior: smooth;
+    /* A focused form field never ends up under the mobile bar or the cookie strip. */
+    scroll-padding-bottom: calc(5rem + var(--cookie-strip, 0px));
   }
 
   h1,
