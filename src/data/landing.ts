@@ -21,6 +21,8 @@ export const portfolio = PORTFOLIO_TITLES.flatMap((t) => projects.filter((p) => 
 export const packages = [
   {
     name: "Business Website",
+    purpose: "Presents your business and brings in enquiries.",
+    time: "3–5 days",
     included: [
       "As many pages as you need",
       "Works on mobile, tablet and desktop",
@@ -32,6 +34,8 @@ export const packages = [
   },
   {
     name: "E-commerce Website",
+    purpose: "Sells your products online.",
+    time: "15–20 days",
     included: [
       "As many pages as you need",
       "Product pages, cart and checkout",
@@ -44,6 +48,8 @@ export const packages = [
   },
   {
     name: "Custom Website",
+    purpose: "Built around the features your business needs.",
+    time: "As per requirement",
     included: [
       "As many pages as you need",
       "Features planned around your business",

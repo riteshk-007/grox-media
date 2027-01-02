@@ -1,5 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
-import { ArrowRight, Check, Phone, Star } from "lucide-react";
+import { ArrowRight, Check, Phone, Plus, Star } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import ctaBg from "@/assets/landing-cta.jpg";
@@ -59,11 +59,19 @@ function Heading({ badge, title, text }: { badge: string; title: string; text?: 
 }
 
 /** Decorative photo behind a section, darkened so white text stays readable. */
-function SectionBg({ src, priority }: { src: StaticImageData; priority?: boolean }) {
+function SectionBg({
+  src,
+  priority,
+  overlay = "bg-[#001238]/60",
+}: {
+  src: StaticImageData;
+  priority?: boolean;
+  overlay?: string;
+}) {
   return (
     <>
       <Image src={src} alt="" fill sizes="100vw" priority={priority} className="-z-10 object-cover" />
-      <div className="absolute inset-0 -z-10 bg-[#001238]/60" />
+      <div className={`absolute inset-0 -z-10 ${overlay}`} />
     </>
   );
 }
@@ -108,23 +116,44 @@ export default function LandingPage({ city }: { city: LeadCity }) {
       <section className={section}>
         <div className={inner}>
           <Heading badge="Packages" title="Website Packages" />
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mx-auto mt-10 grid max-w-xl grid-cols-1 gap-6 lg:max-w-none lg:grid-cols-3">
             {packages.map((p) => (
-              <div key={p.name} className={`flex flex-col ${card}`}>
-                <h3 className="text-lg text-[#111827]">{p.name}</h3>
-                <ul className="mb-6 mt-5 space-y-3 text-sm text-gray-700">
-                  {p.included.map((item) => (
-                    <li key={item} className="flex items-start gap-2">
-                      <Check className="h-5 w-5 shrink-0 text-[#ea580c]" aria-hidden />
-                      <span>
+              <div
+                key={p.name}
+                className="flex flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-md transition-shadow hover:shadow-xl"
+              >
+                <div className="relative isolate overflow-hidden bg-gradient-to-br from-[#001238] via-[#002D91] to-[#2563eb] p-6 text-white">
+                  {/* Soft colour behind the glass panel. */}
+                  <div
+                    className="absolute -bottom-16 -right-10 -z-10 h-48 w-48 rounded-full bg-[#ea580c]/70 blur-3xl"
+                    aria-hidden
+                  />
+                  <div
+                    className="absolute -left-12 bottom-0 -z-10 h-32 w-32 rounded-full bg-sky-400/40 blur-3xl"
+                    aria-hidden
+                  />
+                  <h3 className="text-xl text-white">{p.name}</h3>
+                  <p className="mt-2 text-sm text-blue-100 lg:min-h-10">{p.purpose}</p>
+                  <p className="mt-5 rounded-2xl border border-white/30 bg-gradient-to-br from-white/25 to-white/5 px-5 py-4 text-sm text-white shadow-lg shadow-[#001238]/30 backdrop-blur-md">
+                    Delivery time
+                    <span className="mt-1 block text-xl font-semibold xl:text-2xl">{p.time}</span>
+                  </p>
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <ul className="mb-7 space-y-3.5 text-[15px] text-gray-700">
+                    {p.included.map((item) => (
+                      <li key={item} className="flex items-start gap-3">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-100">
+                          <Check className="h-3.5 w-3.5 text-[#c2410c]" strokeWidth={3} aria-hidden />
+                        </span>
                         {item}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <a href="#contact-form" className={`mt-auto ${btnOrange}`}>
-                  Get Free Quote
-                </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <a href="#contact-form" className={`mt-auto ${btnOrange}`}>
+                    Get Free Quote
+                  </a>
+                </div>
               </div>
             ))}
           </div>
@@ -225,28 +254,40 @@ export default function LandingPage({ city }: { city: LeadCity }) {
         </div>
       </section>
 
-      <section className="bg-[#001238] py-10 md:py-16">
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#001238] via-[#002D91] to-[#1d4ed8] py-10 md:py-16">
+        {/* Soft colour behind the glass cards. */}
+        <div
+          className="absolute -bottom-32 -right-24 -z-10 h-96 w-96 rounded-full bg-[#ea580c]/30 blur-3xl"
+          aria-hidden
+        />
+        <div
+          className="absolute -left-24 top-1/3 -z-10 h-80 w-80 rounded-full bg-sky-400/30 blur-3xl"
+          aria-hidden
+        />
         <div className={inner}>
           <div className="text-center">
             <SectionBadge className="border-white/25 bg-white/10 text-white">Process</SectionBadge>
             <h2 className="mt-4 text-2xl text-white sm:text-3xl md:text-4xl">How We Work</h2>
           </div>
-          {/* Joined steps: a vertical line on phones and tablets, a horizontal one on desktop. */}
-          <ol className="mx-auto mt-10 grid max-w-md grid-cols-1 lg:max-w-none lg:grid-cols-5 lg:gap-6">
+          {/* Joined cards: stacked on phones and tablets, in a row on desktop. */}
+          <ol className="mx-auto mt-10 grid max-w-xl grid-cols-1 gap-4 lg:max-w-none lg:grid-cols-5">
             {processSteps.map((s, i) => (
-              <li key={s.title} className="relative flex gap-5 pb-8 last:pb-0 lg:block lg:pb-0">
+              <li
+                key={s.title}
+                className="relative flex gap-4 rounded-2xl border border-white/25 bg-gradient-to-br from-white/20 to-white/5 p-5 shadow-lg shadow-[#001238]/30 backdrop-blur-md lg:block"
+              >
                 {i < processSteps.length - 1 && (
                   <span
-                    className="absolute bottom-0 left-6 top-12 w-px bg-white/30 lg:-right-6 lg:bottom-auto lg:left-12 lg:top-6 lg:h-px lg:w-auto"
+                    className="absolute left-11 top-full h-4 w-0.5 bg-white/50 lg:left-full lg:top-11 lg:h-0.5 lg:w-4"
                     aria-hidden
                   />
                 )}
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#ea580c] text-lg font-semibold text-white">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#ea580c] text-lg font-semibold text-white shadow-md shadow-[#001238]/40">
                   {i + 1}
                 </span>
                 <div>
                   <h3 className="text-lg text-white lg:mt-5">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-gray-300">{s.text}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-blue-50">{s.text}</p>
                 </div>
               </li>
             ))}
@@ -260,29 +301,78 @@ export default function LandingPage({ city }: { city: LeadCity }) {
       </section>
 
       <section className={section}>
-        <div className="mx-auto max-w-3xl px-5">
+        <div className={inner}>
           <Heading badge="FAQs" title="Common Questions" />
-          <div className="mt-10 space-y-4">
-            {getFaqs(city).map((f) => (
-              <div key={f.q} className={card}>
-                <h3 className="text-lg text-[#111827]">{f.q}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">
-                  {f.a}
-                </p>
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
+            {/* Native accordion: the answers stay in the HTML and it works without JavaScript. */}
+            <div className="space-y-3">
+              {getFaqs(city).map((f, i) => (
+                <details
+                  key={f.q}
+                  open={i === 0}
+                  className="group rounded-2xl border border-gray-200 bg-white shadow-sm transition-shadow open:border-[#002D91]/40 open:shadow-md hover:shadow-md"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002D91] [&::-webkit-details-marker]:hidden">
+                    <h3 className="text-base text-[#111827] group-open:text-[#002D91] sm:text-lg">
+                      {f.q}
+                    </h3>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-100 text-[#c2410c] transition group-open:rotate-45 group-open:bg-[#ea580c] group-open:text-white motion-reduce:transition-none">
+                      <Plus className="h-5 w-5" aria-hidden />
+                    </span>
+                  </summary>
+                  <p className="px-5 pb-5 leading-relaxed text-gray-600 sm:pr-16">{f.a}</p>
+                </details>
+              ))}
+            </div>
+            <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#001238] via-[#002D91] to-[#2563eb] p-7 text-center lg:sticky lg:top-6">
+              <div
+                className="absolute -bottom-16 -right-10 -z-10 h-48 w-48 rounded-full bg-[#ea580c]/40 blur-3xl"
+                aria-hidden
+              />
+              <h3 className="text-xl text-white">Have another question?</h3>
+              <p className="mt-2 text-sm leading-relaxed text-blue-50">
+                Call us or send a message on WhatsApp.
+              </p>
+              <div className="mt-6 flex flex-col gap-3">
+                <a href={PHONE_HREF} className={btnOrange}>
+                  <Phone className="h-5 w-5" aria-hidden /> Call Now
+                </a>
+                <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={btnWhite}>
+                  <FaWhatsapp className="h-5 w-5 text-[#25D366]" aria-hidden /> WhatsApp
+                </a>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="relative isolate bg-[#001238] py-10 text-center md:py-16">
-        <SectionBg src={ctaBg} />
-        <div className="mx-auto max-w-3xl px-5">
-          <h2 className="text-2xl text-white sm:text-3xl md:text-4xl">
-            Ready to Get Your Business Website?
-          </h2>
-          <p className="mt-4 text-gray-100">Tell us what you need and get a free quote.</p>
-          <CtaButtons className="mt-8 sm:justify-center" />
+      <section className="relative isolate overflow-hidden bg-[#001238] py-12 text-center md:py-20">
+        <SectionBg
+          src={ctaBg}
+          overlay="bg-gradient-to-r from-[#002D91]/50 via-[#001238]/20 to-[#002D91]/50"
+        />
+        <div className="mx-auto max-w-4xl px-5">
+          <div className="relative isolate overflow-hidden rounded-3xl border border-white/30 bg-gradient-to-br from-white/20 to-white/5 px-5 py-9 shadow-2xl shadow-[#001238]/60 backdrop-blur-md md:px-12 md:py-12">
+            <div
+              className="absolute -bottom-28 -right-20 -z-10 h-64 w-64 rounded-full bg-[#ea580c]/40 blur-3xl"
+              aria-hidden
+            />
+            <h2 className="text-balance text-2xl text-white sm:text-3xl md:text-4xl">
+              Ready to Get Your Business Website?
+            </h2>
+            <p className="mt-4 text-blue-50 md:text-lg">
+              Tell us what you need and get a free quote.
+            </p>
+            <CtaButtons className="mt-8 sm:justify-center" />
+            <ul className="mt-8 flex flex-col items-center gap-3 border-t border-white/20 pt-6 text-sm text-white sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-8">
+              {["Free consultation", "Design and development by us", "Free minor changes after launch"].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-orange-300" strokeWidth={3} aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
