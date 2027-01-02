@@ -1,7 +1,6 @@
-import Image from "next/image";
 import { Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { PHONE_HREF, portfolio } from "@/data/landing";
+import { PHONE_HREF } from "@/data/landing";
 import { cn } from "@/lib/utils";
 
 export const btn =
@@ -9,33 +8,6 @@ export const btn =
 export const btnOrange = cn(btn, "bg-[#ea580c] text-white hover:bg-[#c2410c]");
 export const btnBlue = cn(btn, "bg-[#002D91] text-white hover:bg-[#001f66]");
 export const btnWhite = cn(btn, "border border-gray-200 bg-white text-[#111827] hover:bg-gray-50");
-
-export function PortfolioGrid({ limit }: { limit: number }) {
-  return (
-    <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {portfolio.slice(0, limit).map((p) => (
-        <div
-          key={p.title}
-          className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm"
-        >
-          <div className="relative aspect-[16/10] bg-gray-100">
-            <Image
-              src={p.image}
-              alt={`${p.title} website`}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover object-top"
-            />
-          </div>
-          <div className="p-5">
-            <h3 className="text-lg text-[#111827]">{p.title}</h3>
-            <p className="mt-1 text-sm text-gray-600">{p.category}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /** Fixed Call / WhatsApp bar, mobile only. FloatingButtons hides its own there. */
 export function MobileCtaBar({ whatsapp }: { whatsapp: string }) {

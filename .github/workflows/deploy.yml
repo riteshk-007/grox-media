@@ -20,6 +20,8 @@ jobs:
 
             echo "📥 Pulling latest code..."
             cd /root/grox-media
+            # pnpm install can rewrite this file on the server, which then blocks the pull.
+            git checkout -- pnpm-lock.yaml
             git pull origin main
 
             echo "📦 Installing dependencies..."

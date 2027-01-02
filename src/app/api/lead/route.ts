@@ -23,7 +23,7 @@ const transporter = nodemailer.createTransport({
 export async function POST(request: NextRequest) {
   const guard = await guardSubmission(
     request,
-    { page: 20 },
+    { page: 20, project: 100 },
     { emailAndMessageOptional: true }
   );
   if (!guard.ok) {
@@ -48,6 +48,7 @@ export async function POST(request: NextRequest) {
     ["Phone", `+91 ${phone}`],
     ["Email", email || "Not given"],
     ["Message", message || "Not given"],
+    ...(extras.project ? [["Wants a website like", extras.project]] : []),
   ]
     .map(
       ([label, value]) =>

@@ -15,9 +15,12 @@ type Field = keyof typeof EMPTY;
 const control =
   "mt-1.5 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base text-[#111827] placeholder:text-gray-500 focus:border-[#ea580c] focus:outline-none focus:ring-2 focus:ring-orange-500/30";
 
-export default function LeadForm({ city }: { city: LeadCity }) {
+/** `project` is set in the portfolio popup: a shorter form that names the project in the lead. */
+export default function LeadForm({ city, project }: { city: LeadCity; project?: string }) {
   const router = useRouter();
-  const formName = `website_designing_${city.toLowerCase()}_form`;
+  const formName = `website_designing_${city.toLowerCase()}_${project ? "project_" : ""}form`;
+  // Both forms can be on the page at once, so their field ids must differ.
+  const prefix = project ? "project-lead" : "lead";
   const [data, setData] = useState(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [consent, setConsent] = useState(false);
@@ -43,7 +46,7 @@ export default function LeadForm({ city }: { city: LeadCity }) {
 
     const firstBad = (Object.keys(EMPTY) as Field[]).find((f) => found[f]);
     if (firstBad || !consent) {
-      document.getElementById(firstBad ? `lead-${firstBad}` : "lead-consent")?.focus();
+      document.getElementById(`${prefix}-${firstBad ?? "consent"}`)?.focus();
       return;
     }
 
@@ -59,6 +62,7 @@ export default function LeadForm({ city }: { city: LeadCity }) {
           message: data.message,
           mobileNumber: phone,
           page: city,
+          project,
           ...consentPayload(formName),
         }),
       });
@@ -78,7 +82,7 @@ export default function LeadForm({ city }: { city: LeadCity }) {
   };
 
   const field = (name: Field) => ({
-    id: `lead-${name}`,
+    id: `${prefix}-${name}`,
     name,
     value: data[name],
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -86,12 +90,12 @@ export default function LeadForm({ city }: { city: LeadCity }) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     },
     "aria-invalid": errors[name] ? true : undefined,
-    "aria-describedby": errors[name] ? `lead-${name}-error` : undefined,
+    "aria-describedby": errors[name] ? `${prefix}-${name}-error` : undefined,
     className: cn(control, errors[name] && "border-red-500"),
   });
 
   const label = (name: Field, text: string, required = false) => (
-    <label htmlFor={`lead-${name}`} className="text-sm font-medium text-[#111827]">
+    <label htmlFor={`${prefix}-${name}`} className="text-sm font-medium text-[#111827]">
       {text}{" "}
       {required ? (
         <span className="text-red-600">*</span>
@@ -103,14 +107,19 @@ export default function LeadForm({ city }: { city: LeadCity }) {
 
   const error = (name: Field) =>
     errors[name] && (
-      <p id={`lead-${name}-error`} className="mt-1 text-sm text-red-600">
+      <p id={`${prefix}-${name}-error`} className="mt-1 text-sm text-red-600">
         {errors[name]}
       </p>
     );
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+      <div
+        className={cn(
+          "grid gap-4 sm:grid-cols-2",
+          project ? "md:grid-cols-1" : "lg:grid-cols-1 xl:grid-cols-2"
+        )}
+      >
         <div>
           {label("name", "Name", true)}
           <input
@@ -148,17 +157,19 @@ export default function LeadForm({ city }: { city: LeadCity }) {
         />
         {error("email")}
       </div>
-      <div>
-        {label("message", "Message")}
-        <textarea
-          rows={3}
-          maxLength={5000}
-          placeholder="Tell us about your business and the website you need"
-          {...field("message")}
-        />
-      </div>
+      {!project && (
+        <div>
+          {label("message", "Message")}
+          <textarea
+            rows={3}
+            maxLength={5000}
+            placeholder="Tell us about your business and the website you need"
+            {...field("message")}
+          />
+        </div>
+      )}
       <ConsentCheckbox
-        id="lead-consent"
+        id={`${prefix}-consent`}
         checked={consent}
         onChange={(v) => {
           setConsent(v);

@@ -16,11 +16,12 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import SectionBadge from "@/components/ui/SectionBadge";
-import { PHONE_HREF, getFaqs, packages, processSteps, whatsappHref } from "@/data/landing";
+import { PHONE_HREF, getFaqs, packages, portfolio, processSteps, whatsappHref } from "@/data/landing";
 import { testimonials } from "@/data/testimonials";
 import type { LeadCity } from "@/lib/lead";
 import LeadForm from "./LeadForm";
-import { MobileCtaBar, PortfolioGrid, btnOrange, btnWhite } from "./parts";
+import PortfolioGrid from "./PortfolioGrid";
+import { MobileCtaBar, btnOrange, btnWhite } from "./parts";
 
 const services = [
   { image: businessImg, title: "Business Websites", text: "A complete website that presents your business and brings in enquiries." },
@@ -100,7 +101,7 @@ export default function LandingPage({ city }: { city: LeadCity }) {
       <section className={`bg-gray-50 ${section}`}>
         <div className={inner}>
           <Heading badge="Portfolio" title="Websites We Have Built" />
-          <PortfolioGrid limit={6} />
+          <PortfolioGrid items={portfolio} city={city} />
         </div>
       </section>
 

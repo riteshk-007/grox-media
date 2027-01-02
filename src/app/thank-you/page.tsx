@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { CheckCircle2, Phone } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
-import { MobileCtaBar, PortfolioGrid, btnBlue, btnOrange } from "@/components/landing/parts";
-import { PHONE_HREF, whatsappHref } from "@/data/landing";
+import PortfolioGrid from "@/components/landing/PortfolioGrid";
+import { MobileCtaBar, btnBlue, btnOrange } from "@/components/landing/parts";
+import { PHONE_HREF, portfolio, whatsappHref } from "@/data/landing";
 
 export const metadata: Metadata = {
   title: "Thank You",
@@ -64,7 +65,7 @@ export default function ThankYouPage() {
       <section className="py-14 md:py-20">
         <div className="mx-auto max-w-6xl px-5 text-center">
           <h2 className="text-2xl text-[#111827] sm:text-3xl">Websites We Have Built</h2>
-          <PortfolioGrid limit={3} />
+          <PortfolioGrid items={portfolio.slice(0, 3)} />
         </div>
       </section>
 
