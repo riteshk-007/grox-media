@@ -94,7 +94,7 @@ export default function PortfolioGrid({ items, city }: { items: Project[]; city?
                         {new URL(open.link).hostname.replace(/^www\./, "")}
                       </p>
                     )}
-                    <div className="relative aspect-[16/10]">
+                    <div className="relative aspect-[21/10]">
                       <Image
                         src={open.image}
                         alt={`${open.title} website`}
