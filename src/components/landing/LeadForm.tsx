@@ -6,10 +6,10 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import ConsentCheckbox from "@/components/shared/ConsentCheckbox";
 import { CONSENT_REQUIRED_MESSAGE, consentPayload } from "@/lib/privacy";
 import { trackLeadSubmission } from "@/lib/gtm";
-import { WEBSITE_TYPES, indianMobile, type LeadCity } from "@/lib/lead";
+import { indianMobile, type LeadCity } from "@/lib/lead";
 import { cn } from "@/lib/utils";
 
-const EMPTY = { name: "", phone: "", websiteType: "", email: "", message: "" };
+const EMPTY = { name: "", phone: "", email: "", message: "" };
 type Field = keyof typeof EMPTY;
 
 const control =
@@ -35,7 +35,6 @@ export default function LeadForm({ city }: { city: LeadCity }) {
     const found: typeof errors = {};
     if (!data.name.trim()) found.name = "Please enter your name.";
     if (!phone) found.phone = "Please enter a valid 10-digit mobile number.";
-    if (!data.websiteType) found.websiteType = "Please choose a website type.";
     if (data.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email.trim()))
       found.email = "Please enter a valid email, or leave it empty.";
     setErrors(found);
@@ -58,7 +57,6 @@ export default function LeadForm({ city }: { city: LeadCity }) {
           name: data.name,
           email: data.email,
           message: data.message,
-          websiteType: data.websiteType,
           mobileNumber: phone,
           page: city,
           ...consentPayload(formName),
@@ -83,19 +81,13 @@ export default function LeadForm({ city }: { city: LeadCity }) {
     id: `lead-${name}`,
     name,
     value: data[name],
-    onChange: (
-      e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
-    ) => {
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       setData((prev) => ({ ...prev, [name]: e.target.value }));
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     },
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `lead-${name}-error` : undefined,
-    className: cn(
-      control,
-      name === "websiteType" && !data.websiteType && "text-gray-500",
-      errors[name] && "border-red-500"
-    ),
+    className: cn(control, errors[name] && "border-red-500"),
   });
 
   const label = (name: Field, text: string, required = false) => (
@@ -118,40 +110,32 @@ export default function LeadForm({ city }: { city: LeadCity }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <div>
-        {label("name", "Name", true)}
-        <input
-          type="text"
-          autoComplete="name"
-          maxLength={100}
-          placeholder="Enter your full name"
-          aria-required
-          {...field("name")}
-        />
-        {error("name")}
-      </div>
-      <div>
-        {label("phone", "Phone", true)}
-        <input
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          maxLength={20}
-          placeholder="10-digit mobile number"
-          aria-required
-          {...field("phone")}
-        />
-        {error("phone")}
-      </div>
-      <div>
-        {label("websiteType", "Website type", true)}
-        <select aria-required {...field("websiteType")}>
-          <option value="">Select website type</option>
-          {WEBSITE_TYPES.map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
-        {error("websiteType")}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        <div>
+          {label("name", "Name", true)}
+          <input
+            type="text"
+            autoComplete="name"
+            maxLength={100}
+            placeholder="Enter your full name"
+            aria-required
+            {...field("name")}
+          />
+          {error("name")}
+        </div>
+        <div>
+          {label("phone", "Phone", true)}
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={20}
+            placeholder="10-digit mobile number"
+            aria-required
+            {...field("phone")}
+          />
+          {error("phone")}
+        </div>
       </div>
       <div>
         {label("email", "Email")}

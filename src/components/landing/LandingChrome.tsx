@@ -12,9 +12,9 @@ export function LandingHeader() {
       <Image
         src="/groX-Logo.png"
         alt="Grox Media"
-        width={120}
-        height={48}
-        className="h-11 w-auto object-contain"
+        width={180}
+        height={72}
+        className="h-16 w-auto object-contain"
         priority
       />
     </header>

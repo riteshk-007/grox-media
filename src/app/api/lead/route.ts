@@ -7,7 +7,7 @@ import {
   logMailError,
   singleLine,
 } from "@/lib/formGuard";
-import { LEAD_CITIES, WEBSITE_TYPES, indianMobile } from "@/lib/lead";
+import { LEAD_CITIES, indianMobile } from "@/lib/lead";
 
 const transporter = nodemailer.createTransport({
   host: process.env.NEXT_PUBLIC_SMTP_HOST,
@@ -19,13 +19,11 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const oneOf = (list: readonly string[], value?: string) => !!value && list.includes(value);
-
 /** Leads from the Delhi and Gurgaon landing pages. Same-origin only, so no CORS headers. */
 export async function POST(request: NextRequest) {
   const guard = await guardSubmission(
     request,
-    { websiteType: 50, page: 20 },
+    { page: 20 },
     { emailAndMessageOptional: true }
   );
   if (!guard.ok) {
@@ -40,21 +38,14 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
-  if (
-    !oneOf(WEBSITE_TYPES, extras.websiteType) ||
-    !oneOf(LEAD_CITIES, extras.page)
-  ) {
-    return NextResponse.json(
-      { error: "Please choose a website type." },
-      { status: 400 }
-    );
+  if (!LEAD_CITIES.some((city) => city === extras.page)) {
+    return NextResponse.json({ error: "Invalid form submission." }, { status: 400 });
   }
 
   const rows = [
     ["Page", extras.page],
     ["Name", name],
     ["Phone", `+91 ${phone}`],
-    ["Website type", extras.websiteType],
     ["Email", email || "Not given"],
     ["Message", message || "Not given"],
   ]

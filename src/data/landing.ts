@@ -1,5 +1,4 @@
 import { projects } from "./projects";
-import { testimonials } from "./testimonials";
 import type { LeadCity } from "@/lib/lead";
 
 /** Content for the two Google Ads landing pages and /thank-you. No prices anywhere. */
@@ -56,9 +55,6 @@ export const packages = [
     ],
   },
 ];
-
-const REVIEW_COMPANIES = ["Aashey", "SLJ Solutions", "Panacea Medcare"];
-export const reviews = testimonials.filter((t) => REVIEW_COMPANIES.includes(t.company));
 
 export const processSteps = [
   { title: "Discussion", text: "We understand your business, your customers and what the website must do." },
